@@ -206,6 +206,91 @@
     .status-choice-btn.active-picked { background: #059669; color: #fff; border-color: #059669; }
 
     /* 主三欄內容 */
+
+    @media (max-width: 880px) {
+      header {
+        padding: 12px 14px;
+      }
+      header h1 {
+        font-size: 15px;
+        line-height: 1.35;
+      }
+      .storage-pill, .cloud-pill, .backup-pill {
+        font-size: 11px;
+        padding: 3px 8px;
+      }
+      .toolbar {
+        width: 100%;
+        gap: 6px;
+      }
+      .toolbar button {
+        flex: 1 1 auto;
+        font-size: 12px;
+        padding: 7px 9px;
+      }
+      .wip-section {
+        margin: 12px auto 0;
+        padding: 0 10px;
+        gap: 10px;
+      }
+      .wip-card-outer {
+        padding: 12px;
+      }
+      .wip-right-meta {
+        width: 100%;
+        align-items: flex-start;
+      }
+      .bike-breakdown-summary {
+        width: 100%;
+        font-size: 11px;
+      }
+      .container {
+        margin: 12px auto 24px;
+        padding: 0 10px;
+        gap: 12px;
+      }
+      .card {
+        padding: 14px 12px;
+      }
+      /* 手機版順序：先查詢客戶(第2欄)，再建立工單(第1欄)，最後週期分析(第3欄) */
+      .container > section.card:nth-child(2) {
+        order: 1;
+      }
+      .container > section.card:nth-child(1) {
+        order: 2;
+      }
+      .container > section.card:nth-child(3) {
+        order: 3;
+      }
+      .mode-switch {
+        gap: 4px;
+        padding: 4px;
+      }
+      .mode-btn {
+        font-size: 11.5px;
+        padding: 7px 4px;
+      }
+      input[type="text"], input[type="tel"], input[type="number"], input[type="date"], select, textarea {
+        font-size: 15px;
+        padding: 8px 9px;
+      }
+      .check-row {
+        align-items: flex-start;
+      }
+      .right-controls {
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+      .customer-list {
+        max-height: 260px;
+      }
+      .visit-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
     .container {
       max-width: 1720px; margin: 18px auto 28px; padding: 0 16px;
       display: grid; grid-template-columns: 1.48fr 1fr 1fr; gap: 18px; align-items: start;
@@ -5502,6 +5587,12 @@
       renderCustomerList({ autoFillExactMatch: false });
       renderDetail(id);
       if (cyclePanelOpen) renderCycleAnalysis(id);
+      if (window.innerWidth <= 880 && cust && !editingTarget) {
+        const banner = document.getElementById("autofillCustomerBar");
+        if (banner) {
+          banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
     }
 
     function filterHistoryByBike(bikeName) {
