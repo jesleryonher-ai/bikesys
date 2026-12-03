@@ -777,6 +777,16 @@
       text-align: right; font-size: 12.5px !important; font-weight: 600;
     }
 
+
+    .cloud-pill { background: #1f2937; border: 1px solid #374151; color: #93c5fd; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .cloud-pill.syncing { color: #38bdf8; border-color: #0284c7; background: #0c2a3e; }
+    .cloud-pill.synced { color: #6ee7b7; border-color: #10b981; background: #062e22; }
+    .cloud-pill.pending { color: #fcd34d; border-color: #f59e0b; background: #292111; }
+    .cloud-pill.error { color: #fca5a5; border-color: #ef4444; background: #3b0d0d; }
+    .btn-cloud { background: #0284c7; color: #fff; padding: 7px 12px; font-size: 12.5px; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; }
+    .btn-cloud:hover { background: #0369a1; }
+    .btn-cloud:disabled { opacity: 0.6; cursor: not-allowed; }
+
     .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .empty { color: #6b7280; font-size: 13px; text-align: center; padding: 16px 0; }
   </style>
@@ -786,9 +796,11 @@
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <h1>客戶工單登記、未完成／進行中工單、客定排程、訂車排程與零件週期分析</h1>
       <span class="storage-pill" id="dbStatusBadge">本機 IndexedDB 載入中...</span>
+      <span class="cloud-pill" id="cloudStatusBadge">Firestore 連線初始化中...</span>
       <span class="backup-pill" id="backupStatusBadge">尚無備份紀錄</span>
     </div>
     <div class="toolbar">
+      <button type="button" class="btn-cloud" id="manualSyncBtn" onclick="manualSyncCloud()">☁️ 立即同步雲端</button>
       <button type="button" class="btn btn-secondary" onclick="exportData()">匯出備份</button>
       <button type="button" class="btn btn-secondary" onclick="document.getElementById('importFile').click()">匯入備份</button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
@@ -3663,6 +3675,9 @@
         await withTimeout(writeStateToIDB(payload), 3500, "寫入 IndexedDB ");
         updateStorageBadge();
         updateBackupBadge();
+        if (typeof window.notifyCloudDataChanged === "function") {
+          window.notifyCloudDataChanged();
+        }
       } catch (err) {
         console.error("IndexedDB 儲存失敗：", err);
         alert("儲存到 IndexedDB 時發生錯誤：" + (err && err.message ? err.message : "請檢查瀏覽器權限"));
@@ -6029,6 +6044,9 @@
         }
         updateStorageBadge();
         updateBackupBadge();
+        if (typeof window.notifyCloudDataChanged === "function") {
+          window.notifyCloudDataChanged();
+        }
       } catch (err) {
         console.error("IndexedDB 初始化異常：", err);
         badge.classList.add("warn");
@@ -6047,7 +6065,213 @@
       renderCustomerList();
     }
 
+
+    window.getCustomersState = () => customers;
+    window.getServicesState = () => services;
+    window.getRepairsState = () => repairs;
+    window.getConsumablesState = () => consumables;
+    window.getCycleRulesState = () => cycleRules;
+    window.getLastBackupAtState = () => lastBackupAt;
+
+    window.applyCloudDataToApp = async function (data) {
+      if (Array.isArray(data.customers)) customers = data.customers;
+      if (Array.isArray(data.services)) services = data.services;
+      if (Array.isArray(data.repairs)) repairs = data.repairs;
+      if (Array.isArray(data.consumables)) consumables = data.consumables;
+      if (data.cycleRules && typeof data.cycleRules === "object") cycleRules = data.cycleRules;
+      if (typeof data.lastBackupAt === "string") lastBackupAt = data.lastBackupAt;
+
+      try {
+        if (!dbInstance) await withTimeout(openCareDB(), 3500, "開啟 IndexedDB ");
+        await withTimeout(
+          writeStateToIDB({ customers, services, repairs, consumables, cycleRules, lastBackupAt }),
+          3500,
+          "寫入 IndexedDB "
+        );
+      } catch (err) {
+        console.warn("同步雲端資料至本機快取時發生警告：", err);
+      }
+
+      if (editingTarget) {
+        const stillCust = customers.find(c => c.id === editingTarget.customerId);
+        const stillVisit = stillCust && (stillCust.visits || []).find(v => v.id === editingTarget.visitId);
+        if (!stillVisit) {
+          cancelEditMode();
+        }
+      }
+
+      updateStorageBadge();
+      updateBackupBadge();
+      renderFixedItems();
+      renderPendingServiceOrders();
+      renderWipOrders();
+      renderCustomOrders();
+      renderBookingOrders();
+      renderCustomerList({ autoFillExactMatch: false });
+      if (selectedCustomerId) {
+        const exists = customers.some(c => c.id === selectedCustomerId);
+        if (!exists) selectedCustomerId = customers[0]?.id || null;
+        renderDetail(selectedCustomerId);
+        if (cyclePanelOpen) renderCycleAnalysis(selectedCustomerId);
+      }
+    };
+
     initApp();
   </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAcp1189uR8Gy0ZvNQuyls9gS8xtwT61pY",
+      authDomain: "bike-6d25a.firebaseapp.com",
+      databaseURL: "https://bike-6d25a-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "bike-6d25a",
+      storageBucket: "bike-6d25a.firebasestorage.app",
+      messagingSenderId: "841555647737",
+      appId: "1:841555647737:web:a84bb1593167afba68d628",
+      measurementId: "G-PNXCXVGX6Z"
+    };
+
+    const CLOUD_COLLECTION = "bikesys_store";
+    const CLOUD_DOC_ID = "main_workspace";
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getFirestore(app);
+    const cloudDocRef = doc(db, CLOUD_COLLECTION, CLOUD_DOC_ID);
+
+    let isApplyingRemoteSnapshot = false;
+    let lastLocalMutationTs = 0;
+    let lastCloudUpdatedTs = 0;
+    let syncTimer = null;
+
+    function setCloudBadge(mode, text) {
+      const el = document.getElementById("cloudStatusBadge");
+      if (!el) return;
+      el.classList.remove("syncing", "synced", "pending", "error");
+      if (mode) el.classList.add(mode);
+      el.textContent = text;
+    }
+
+    function buildSnapshotPayload(mutatedTs) {
+      return {
+        customers: window.getCustomersState(),
+        services: window.getServicesState(),
+        repairs: window.getRepairsState(),
+        consumables: window.getConsumablesState(),
+        cycleRules: window.getCycleRulesState(),
+        lastBackupAt: window.getLastBackupAtState(),
+        updatedAtMs: mutatedTs || Date.now(),
+        updatedAtIso: new Date(mutatedTs || Date.now()).toISOString()
+      };
+    }
+
+    async function pushToFirestore(mutatedTs) {
+      const btn = document.getElementById("manualSyncBtn");
+      try {
+        if (btn) btn.disabled = true;
+        setCloudBadge("syncing", "Firestore 同步中...");
+        const payload = buildSnapshotPayload(mutatedTs || lastLocalMutationTs || Date.now());
+        await setDoc(cloudDocRef, payload, { merge: false });
+        lastCloudUpdatedTs = Math.max(lastCloudUpdatedTs, payload.updatedAtMs);
+        const timeShort = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+        setCloudBadge("synced", `Firestore 已同步（${timeShort}）`);
+      } catch (err) {
+        console.error("Firestore 寫入失敗：", err);
+        setCloudBadge("error", "Firestore 同步失敗（已存本機，可按立即同步）");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function scheduleCloudSync(mutatedTs) {
+      lastLocalMutationTs = mutatedTs || Date.now();
+      setCloudBadge("pending", "待同步至 Firestore...");
+      if (syncTimer) clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        pushToFirestore(lastLocalMutationTs);
+      }, 300);
+    }
+
+    async function pullAndSyncCloud(forcePushIfLocalNewer = false) {
+      const btn = document.getElementById("manualSyncBtn");
+      try {
+        if (btn) btn.disabled = true;
+        setCloudBadge("syncing", "正在讀取 Firestore...");
+        const snap = await getDoc(cloudDocRef);
+        if (snap.exists()) {
+          const data = snap.data() || {};
+          const remoteTs = Number(data.updatedAtMs) || 0;
+          const localHasData = Array.isArray(window.getCustomersState()) && window.getCustomersState().length > 0;
+
+          if (remoteTs > lastLocalMutationTs || (!localHasData && remoteTs > 0)) {
+            isApplyingRemoteSnapshot = true;
+            lastCloudUpdatedTs = remoteTs;
+            await window.applyCloudDataToApp(data);
+            isApplyingRemoteSnapshot = false;
+            const timeShort = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+            setCloudBadge("synced", `Firestore 已同步（${timeShort}）`);
+            return;
+          }
+        }
+
+        if (forcePushIfLocalNewer || (Array.isArray(window.getCustomersState()) && window.getCustomersState().length > 0)) {
+          await pushToFirestore(lastLocalMutationTs || Date.now());
+        } else {
+          setCloudBadge("synced", "Firestore 已連線（雲端尚無資料）");
+        }
+      } catch (err) {
+        console.error("Firestore 讀取失敗：", err);
+        setCloudBadge("error", "Firestore 連線失敗（使用本機資料）");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function startRealtimeListener() {
+      onSnapshot(
+        cloudDocRef,
+        async (snap) => {
+          if (!snap.exists() || isApplyingRemoteSnapshot) return;
+          const data = snap.data() || {};
+          const remoteTs = Number(data.updatedAtMs) || 0;
+          if (remoteTs > 0 && remoteTs > lastCloudUpdatedTs && remoteTs > lastLocalMutationTs) {
+            isApplyingRemoteSnapshot = true;
+            lastCloudUpdatedTs = remoteTs;
+            await window.applyCloudDataToApp(data);
+            isApplyingRemoteSnapshot = false;
+            const timeShort = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+            setCloudBadge("synced", `Firestore 即時更新（${timeShort}）`);
+          }
+        },
+        (err) => {
+          console.warn("Firestore 即時監聽異常：", err);
+        }
+      );
+    }
+
+    window.notifyCloudDataChanged = function () {
+      if (isApplyingRemoteSnapshot) return;
+      scheduleCloudSync(Date.now());
+    };
+
+    window.manualSyncCloud = async function () {
+      await pullAndSyncCloud(true);
+    };
+
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        pullAndSyncCloud(false);
+        startRealtimeListener();
+      }, 250);
+    });
+  </script>
+
 </body>
 </html>
