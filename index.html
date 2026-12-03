@@ -1388,66 +1388,6 @@
           </select>
         </div>
 
-        <!-- 橘色區塊：臨時新增專案／耗材（上移至固定清單與備註之前） -->
-        <div class="quick-add-box" id="quickAddBox">
-          <div class="section-subtitle" style="margin-top:0; color:#92400e;">
-            <span>＋ 臨時新增專案／耗材（僅限本次使用）</span>
-            <span class="hint">不影響固定清單</span>
-          </div>
-          <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:flex-end;">
-            <div class="top-field-col" style="width:105px;">
-              <span class="top-field-label">類別</span>
-              <select id="tempItemType">
-                <option value="consumable">臨時耗材</option>
-                <option value="repair">臨時維修</option>
-                <option value="service">臨時專案</option>
-              </select>
-            </div>
-            <div class="top-field-col" style="flex:1.6; min-width:130px;">
-              <span class="top-field-label">品名</span>
-              <input type="text" id="tempItemName" placeholder="特殊零件或工項名稱..." />
-            </div>
-            <div class="top-field-col" style="width:100px;">
-              <span class="top-field-label">價格</span>
-              <div class="price-unit-wrap">
-                <input type="number" id="tempItemPrice" placeholder="" min="0" step="1" />
-                <span class="unit-tag">元</span>
-              </div>
-            </div>
-            <div class="top-field-col" style="width:62px;">
-              <span class="top-field-label">數量</span>
-              <input type="number" id="tempItemQty" value="1" min="1" step="1" />
-            </div>
-            <button type="button" class="btn btn-amber" onclick="addTempItem()">加入本次</button>
-          </div>
-        </div>
-
-        <!-- 橘色區塊底下新增：臨時客訂（上移至固定清單與備註之前） -->
-        <div class="quick-add-box attached-custom" id="attachedCustomAddBox">
-          <div class="section-subtitle" style="margin-top:0; color:#c2410c;">
-            <span>📦 臨時客訂（工單需叫貨／訂貨時使用）</span>
-            <span class="hint">會進入客定排程並標記此工單等貨</span>
-          </div>
-          <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:flex-end;">
-            <div class="top-field-col" style="flex:1.7; min-width:130px;">
-              <span class="top-field-label">品名</span>
-              <input type="text" id="attachedCustomName" placeholder="要訂的零件或客定品項..." />
-            </div>
-            <div class="top-field-col" style="width:100px;">
-              <span class="top-field-label">價格</span>
-              <div class="price-unit-wrap">
-                <input type="number" id="attachedCustomPrice" placeholder="" min="0" step="1" />
-                <span class="unit-tag">元</span>
-              </div>
-            </div>
-            <div class="top-field-col" style="width:62px;">
-              <span class="top-field-label">數量</span>
-              <input type="number" id="attachedCustomQty" value="1" min="1" step="1" />
-            </div>
-            <button type="button" class="btn btn-amber" style="background:#ea580c;" onclick="addAttachedCustomItem()">加入臨時客訂</button>
-          </div>
-        </div>
-
         <!-- 工單固定清單 -->
         <div id="serviceSectionsWrapper">
           <div class="section-subtitle">
@@ -1560,12 +1500,67 @@
           <button type="button" class="btn btn-print" id="printCurrentBtn" onclick="printCurrentDraft()">🖨️ 列印工單</button>
           <button type="button" class="btn btn-print-order" id="printBookingOrderBtn" style="display:none;" onclick="printBookingOrder()">🖨️ 列印訂車單</button>
         </div>
-
-        <div class="total-box" id="projectConsumableTotalBox" style="margin-top:10px;">
-          <span class="total-label" id="projectConsumableTotalLabel">本次專案耗材總金額</span>
-          <span class="total-amount" id="projectConsumableTotalDisplay">$0 元</span>
-        </div>
       </form>
+
+      <!-- 橘色區塊：臨時新增專案／耗材 -->
+      <div class="quick-add-box" id="quickAddBox">
+        <div class="section-subtitle" style="margin-top:0; color:#92400e;">
+          <span>＋ 臨時新增專案／耗材（僅限本次使用）</span>
+          <span class="hint">不影響固定清單</span>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:flex-end;">
+          <div class="top-field-col" style="width:105px;">
+            <span class="top-field-label">類別</span>
+            <select id="tempItemType">
+              <option value="consumable">臨時耗材</option>
+              <option value="repair">臨時維修</option>
+              <option value="service">臨時專案</option>
+            </select>
+          </div>
+          <div class="top-field-col" style="flex:1.6; min-width:130px;">
+            <span class="top-field-label">品名</span>
+            <input type="text" id="tempItemName" placeholder="特殊零件或工項名稱..." />
+          </div>
+          <div class="top-field-col" style="width:100px;">
+            <span class="top-field-label">價格</span>
+            <div class="price-unit-wrap">
+              <input type="number" id="tempItemPrice" placeholder="" min="0" step="1" />
+              <span class="unit-tag">元</span>
+            </div>
+          </div>
+          <div class="top-field-col" style="width:62px;">
+            <span class="top-field-label">數量</span>
+            <input type="number" id="tempItemQty" value="1" min="1" step="1" />
+          </div>
+          <button type="button" class="btn btn-amber" onclick="addTempItem()">加入本次</button>
+        </div>
+      </div>
+
+      <!-- 橘色區塊底下新增：臨時客訂 -->
+      <div class="quick-add-box attached-custom" id="attachedCustomAddBox">
+        <div class="section-subtitle" style="margin-top:0; color:#c2410c;">
+          <span>📦 臨時客訂（工單需叫貨／訂貨時使用）</span>
+          <span class="hint">會進入客定排程並標記此工單等貨</span>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:flex-end;">
+          <div class="top-field-col" style="flex:1.7; min-width:130px;">
+            <span class="top-field-label">品名</span>
+            <input type="text" id="attachedCustomName" placeholder="要訂的零件或客定品項..." />
+          </div>
+          <div class="top-field-col" style="width:100px;">
+            <span class="top-field-label">價格</span>
+            <div class="price-unit-wrap">
+              <input type="number" id="attachedCustomPrice" placeholder="" min="0" step="1" />
+              <span class="unit-tag">元</span>
+            </div>
+          </div>
+          <div class="top-field-col" style="width:62px;">
+            <span class="top-field-label">數量</span>
+            <input type="number" id="attachedCustomQty" value="1" min="1" step="1" />
+          </div>
+          <button type="button" class="btn btn-amber" style="background:#ea580c;" onclick="addAttachedCustomItem()">加入臨時客訂</button>
+        </div>
+      </div>
     </section>
 
     <!-- 第二欄：查詢客戶與多車紀錄 -->
@@ -5053,14 +5048,6 @@
         total += attachedCustomItems.reduce((sum, item) => sum + (Number(item.price) || 0) * Math.max(1, Number(item.qty) || 1), 0);
       }
       document.getElementById("totalAmountDisplay").textContent = `$${total.toLocaleString()} 元`;
-
-      const projectConsumableTotal = items
-        .filter(item => item.type === "service" || item.type === "consumable")
-        .reduce((sum, item) => sum + item.subtotal, 0);
-      const pcDisplay = document.getElementById("projectConsumableTotalDisplay");
-      if (pcDisplay) {
-        pcDisplay.textContent = `$${projectConsumableTotal.toLocaleString()} 元`;
-      }
     }
 
     async function handleSave(e) {
