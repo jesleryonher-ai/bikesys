@@ -715,6 +715,7 @@
     .wip-grid.expanded-all { max-height: none; }
 
     .expand-section-btn {
+      display: none !important;
       margin-top: 8px; width: 100%; padding: 7px 10px;
       border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc;
       color: #1e293b; font-size: 12px; font-weight: 700; cursor: pointer;
@@ -1482,31 +1483,499 @@
     }
   </style>
 
+
+  <style id="mobile-responsive-layout-v55">
+    @media (max-width: 768px) {
+      header {
+        padding: 9px 12px !important;
+        gap: 8px !important;
+      }
+      header h1 {
+        font-size: 14.5px !important;
+      }
+      .top-major-tabs {
+        gap: 4px !important;
+        padding: 2px !important;
+      }
+      .major-tab-btn {
+        padding: 5px 9px !important;
+        font-size: 12px !important;
+      }
+      .toolbar {
+        width: 100%;
+        justify-content: flex-start !important;
+        gap: 6px !important;
+      }
+      .btn-cloud, .toolbar .btn-secondary {
+        padding: 5px 9px !important;
+        font-size: 11.5px !important;
+      }
+
+      .workspace-shell {
+        margin: 8px auto 20px !important;
+        padding: 0 8px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+      }
+
+      /* 手機版：中間操作區最先、左側預覽與結算次之、右側排程在下方，皆取消 sticky 卡高 */
+      .center-main-column {
+        order: 1 !important;
+        width: 100% !important;
+        gap: 10px !important;
+      }
+      .left-nav-rail {
+        order: 2 !important;
+        position: static !important;
+        top: auto !important;
+        max-height: none !important;
+        height: auto !important;
+        width: 100% !important;
+      }
+      .left-receipt-scroll {
+        max-height: none !important;
+        overflow-y: visible !important;
+        padding: 10px !important;
+      }
+      .right-schedule-dock {
+        order: 3 !important;
+        position: static !important;
+        top: auto !important;
+        height: auto !important;
+        max-height: none !important;
+        width: 100% !important;
+      }
+      .wip-card-outer {
+        overflow: visible !important;
+        height: auto !important;
+        padding: 10px !important;
+      }
+      .wip-grid {
+        max-height: 420px !important;
+        overflow-y: auto !important;
+      }
+      .wip-grid.expanded-all {
+        max-height: none !important;
+      }
+
+      .card {
+        padding: 12px !important;
+        border-radius: 12px !important;
+      }
+
+      #identityAndBikeRow {
+        flex-wrap: wrap !important;
+        overflow-x: visible !important;
+        gap: 8px !important;
+      }
+      #identityAndBikeRow > div {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+      }
+      #name, #phone, #bikeModel {
+        width: 100% !important;
+        max-width: none !important;
+        font-size: 15px !important;
+        padding: 8px 10px !important;
+      }
+      .bike-combo-inline {
+        display: flex !important;
+        width: 100% !important;
+        gap: 6px !important;
+      }
+      .bike-combo-inline #bikeModel {
+        flex: 1 1 auto !important;
+      }
+      #bikeQuickDropdown {
+        flex: 0 0 auto !important;
+        min-width: 96px !important;
+        font-size: 13px !important;
+      }
+
+      .weeks-and-date-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+      }
+      .weeks-and-date-row .weeks-btn-group {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        width: 100% !important;
+      }
+      .week-choice-btn {
+        width: 100% !important;
+        padding: 8px 6px !important;
+        font-size: 13px !important;
+      }
+      .date-pick-toggle-btn, .custom-due-date-input {
+        width: 100% !important;
+      }
+
+      .mode-switch {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        width: 100% !important;
+        gap: 5px !important;
+      }
+      .mode-btn {
+        width: 100% !important;
+        padding: 8px 4px !important;
+        font-size: 12.5px !important;
+      }
+
+      .maint-toggle-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 6px !important;
+      }
+      .maint-big-btn {
+        width: 100% !important;
+        justify-content: center !important;
+        padding: 8px 8px !important;
+        font-size: 12.5px !important;
+      }
+
+      .repair-module-row, .repair-module-col {
+        display: flex !important;
+        width: 100% !important;
+      }
+      .side-pill-btn {
+        padding: 7px 10px !important;
+        font-size: 12.5px !important;
+      }
+
+      .consumables-grid-2 {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+      }
+      .consumable-subcard {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+      }
+      .searchable-model-input {
+        width: 100% !important;
+        max-width: none !important;
+      }
+    }
+  </style>
+
+
+  <style id="ultra-compact-schedule-thumb-v64">
+    .wip-item-card {
+      padding: 8px 10px !important;
+      gap: 4px !important;
+    }
+    .wip-body-clamp:not(.expanded) {
+      max-height: 52px !important;
+      overflow: hidden !important;
+    }
+    .wip-body-clamp:not(.expanded) .detail-lines,
+    .wip-body-clamp:not(.expanded) .wip-sub,
+    .wip-body-clamp:not(.expanded) .part-status-pill {
+      display: none !important;
+    }
+    /* 未展開時隱藏「編輯」與「開始實作」等操作列，只留「繼續閱讀」 */
+    .wip-item-card:not(.card-is-expanded) .card-edit-btn,
+    .wip-item-card:not(.card-is-expanded) .pending-action-row,
+    .wip-item-card:not(.card-is-expanded) .wip-status-bar,
+    .wip-item-card:not(.card-is-expanded) .linked-custom-arrive-bar {
+      display: none !important;
+    }
+    .wip-card-actions-bar {
+      margin-top: 2px !important;
+    }
+    /* 車輛名稱下方工項摘要提高對比度 */
+    .card-quick-items-summary {
+      font-size: 12.5px !important;
+      font-weight: 900 !important;
+      color: #090d16 !important;
+      background: #e2e8f0 !important;
+      border: 1px solid #94a3b8 !important;
+      padding: 2px 8px !important;
+      margin-top: 3px !important;
+      border-radius: 6px !important;
+    }
+    /* 「開始實作」改為藍字 */
+    .start-work-btn {
+      background: #eff6ff !important;
+      color: #2563eb !important;
+      border: 1px solid #93c5fd !important;
+      font-weight: 800 !important;
+    }
+    .start-work-btn:hover {
+      background: #dbeafe !important;
+      color: #1d4ed8 !important;
+    }
+    .wip-body-clamp.expanded .detail-lines,
+    .wip-body-clamp.expanded .wip-sub,
+    .wip-body-clamp.expanded .part-status-pill {
+      display: block !important;
+    }
+  </style>
+
+
+  <style id="v69-full-restored-ui">
+    .expand-section-btn {
+      display: none !important;
+    }
+    .card-quick-items-summary {
+      font-size: 12.5px !important;
+      font-weight: 900 !important;
+      color: #090d16 !important;
+      background: #e2e8f0 !important;
+      border: 1px solid #94a3b8 !important;
+      padding: 2px 8px !important;
+      margin-top: 3px !important;
+      border-radius: 6px !important;
+    }
+    .start-work-btn {
+      background: #eff6ff !important;
+      color: #2563eb !important;
+      border: 1px solid #93c5fd !important;
+      font-weight: 800 !important;
+    }
+    .start-work-btn:hover {
+      background: #dbeafe !important;
+      color: #1d4ed8 !important;
+    }
+    .wip-body-clamp:not(.expanded) {
+      max-height: 52px !important;
+      overflow: hidden !important;
+    }
+    .wip-body-clamp:not(.expanded) .detail-lines,
+    .wip-body-clamp:not(.expanded) .wip-sub,
+    .wip-body-clamp:not(.expanded) .part-status-pill {
+      display: none !important;
+    }
+    .wip-item-card:not(.card-is-expanded) .card-edit-btn,
+    .wip-item-card:not(.card-is-expanded) .pending-action-row,
+    .wip-item-card:not(.card-is-expanded) .wip-status-bar,
+    .wip-item-card:not(.card-is-expanded) .linked-custom-arrive-bar {
+      display: none !important;
+    }
+    .wip-body-clamp.expanded .detail-lines,
+    .wip-body-clamp.expanded .wip-sub,
+    .wip-body-clamp.expanded .part-status-pill {
+      display: block !important;
+    }
+  </style>
+
+
+  <style id="v6_9_restored_clean_patch">
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* 排程區只留排程本身 */
+    .right-schedule-dock .bike-breakdown-summary,
+    .right-schedule-dock .wip-header-top-line,
+    .right-schedule-dock .expand-section-btn {
+      display: none !important;
+    }
+
+    /* 主分頁顯示互斥 */
+    body.v69p-tab-workorder #majorPage_customer,
+    body.v69p-tab-workorder #majorPage_schedule {
+      display: none !important;
+    }
+
+    body.v69p-tab-customer #majorPage_workorder,
+    body.v69p-tab-customer #majorPage_schedule {
+      display: none !important;
+    }
+    body.v69p-tab-customer #majorPage_customer {
+      display: block !important;
+    }
+
+    body.v69p-tab-schedule #majorPage_workorder,
+    body.v69p-tab-schedule #majorPage_customer {
+      display: none !important;
+    }
+    body.v69p-tab-schedule #majorPage_schedule {
+      display: block !important;
+      width: 100% !important;
+      max-width: 1120px !important;
+      margin: 14px auto 28px !important;
+      padding: 0 14px !important;
+    }
+    body.v69p-tab-schedule #mobileScheduleMountSlot,
+    body.v69p-tab-schedule .right-schedule-dock {
+      display: flex !important;
+      flex-direction: column !important;
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      max-height: none !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+    body.v69p-tab-schedule .wip-card-outer {
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+    body.v69p-tab-schedule .wip-grid {
+      display: flex !important;
+      flex-direction: column !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+
+    /* 桌機（>768px）工單頁維持原本三欄 */
+    @media (min-width: 769px) {
+      body.v69p-tab-workorder #majorPage_workorder {
+        display: grid !important;
+      }
+    }
+
+    /* 手機版（<=768px）乾淨單欄 */
+    @media (max-width: 768px) {
+      header {
+        padding: 8px 10px !important;
+        gap: 6px !important;
+      }
+      header h1 {
+        font-size: 14.5px !important;
+      }
+      .top-major-tabs {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+        width: 100% !important;
+      }
+      .major-tab-btn, #headerDataMenuSelect {
+        font-size: 12px !important;
+        padding: 5px 8px !important;
+      }
+
+      body.v69p-tab-workorder #majorPage_workorder {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        margin: 8px auto 24px !important;
+        padding: 0 8px !important;
+        gap: 10px !important;
+      }
+      body.v69p-tab-workorder .center-main-column {
+        order: 1 !important;
+        width: 100% !important;
+      }
+      body.v69p-tab-workorder .left-nav-rail {
+        order: 2 !important;
+        position: static !important;
+        max-height: none !important;
+        width: 100% !important;
+      }
+      body.v69p-tab-workorder .left-receipt-scroll {
+        display: flex !important;
+        flex-direction: column !important;
+        max-height: none !important;
+        overflow-y: visible !important;
+      }
+      body.v69p-tab-workorder #quickAddBox {
+        order: -1 !important;
+        margin-bottom: 8px !important;
+      }
+      body.v69p-tab-workorder #liveWorkOrderPreview {
+        order: 0 !important;
+      }
+      body.v69p-tab-workorder .right-schedule-dock {
+        display: none !important;
+      }
+
+      body.v69p-tab-customer #majorPage_customer,
+      body.v69p-tab-schedule #majorPage_schedule {
+        padding: 0 8px !important;
+        margin: 8px auto 24px !important;
+      }
+    }
+
+    /* 歷史紀錄每筆一條精簡按鍵，點下去才展開所有內容 */
+    .v69p-hist-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .v69p-hist-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .v69p-hist-body {
+      display: none;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: none;
+      border-radius: 0 0 9px 9px;
+      padding: 10px 12px;
+      margin-top: -6px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: #1e293b;
+      line-height: 1.55;
+    }
+    .v69p-hist-item.open .v69p-hist-btn {
+      border-radius: 9px 9px 0 0;
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .v69p-hist-item.open .v69p-hist-body {
+      display: block !important;
+    }
+
+    #customGrid .wip-item-card .custom-item-headline + .custom-item-headline {
+      display: none !important;
+    }
+  </style>
+
 </head>
 <body>
   <header>
     <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
       <h1>單車與工單系統平臺</h1>
-      <nav class="top-major-tabs" aria-label="主分頁切換">
+      <nav class="top-major-tabs" aria-label="主分頁切換" style="align-items:center;">
         <button type="button" class="major-tab-btn active" id="majorTabBtn_workorder" onclick="switchMajorPageTab('workorder')">
           🔧 工單
         </button>
         <button type="button" class="major-tab-btn" id="majorTabBtn_customer" onclick="switchMajorPageTab('customer')">
           👤 客戶資料
         </button>
+        <button type="button" class="major-tab-btn" id="majorTabBtn_schedule" onclick="switchMajorPageTab('schedule')">
+          📋 排程
+        </button>
+        <select id="headerDataMenuSelect" title="同步與匯出匯入"
+          onchange="handleHeaderDataMenuSelect(this.value)"
+          style="width:auto; padding:4px 8px; border-radius:8px; border:1px solid #4b5563; background:#111827; color:#f9fafb; font-size:12px; font-weight:700; cursor:pointer;">
+          <option value="">⚙️ 同步／備份▼</option>
+          <option value="sync">☁️ 立即同步</option>
+          <option value="export">📤 匯出備份</option>
+          <option value="import">📥 匯入備份</option>
+        </select>
       </nav>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
       <div id="hiddenSystemStatusGroup" style="display:none; align-items:center; gap:8px; flex-wrap:wrap;">
         <span class="storage-pill" id="dbStatusBadge">本機 IndexedDB 載入中...</span>
         <span class="cloud-pill" id="cloudStatusBadge">Firestore 連線初始化中...</span>
         <span class="backup-pill" id="backupStatusBadge">尚無備份紀錄</span>
       </div>
     </div>
-    <div class="toolbar">
-      <button type="button" class="btn-cloud" id="manualSyncBtn" onclick="manualSyncCloud()">☁️ 同步</button>
-      <button type="button" class="btn btn-secondary" onclick="exportData()">匯出</button>
-      <button type="button" class="btn btn-secondary" onclick="document.getElementById('importFile').click()">匯入</button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
-    </div>
+    <div id="manualSyncBtn" style="display:none;"></div>
   </header>
 
   <div class="workspace-shell" id="majorPage_workorder">
@@ -1661,18 +2130,16 @@
           <!-- 獨立建檔／交車 專屬區塊 -->
           <div id="deliveryBuilderWrapper" style="display:none;">
             <div class="booking-toggle-bar">
-              <button type="button" class="booking-toggle-btn" id="toggleBookingSectionBtn" onclick="toggleBookingSection()">
-                🚴 訂車（點此展開訂車單）
+              <div class="order-cat-switch" style="margin-bottom:0; flex:1 1 240px;">
+                <button type="button" class="order-cat-btn" id="catCompleteBtn" onclick="pickBookingCategoryAndExpand('complete')">🚲 成車</button>
+                <button type="button" class="order-cat-btn" id="catBuildBtn" onclick="pickBookingCategoryAndExpand('build')">🛠️ 組車方案</button>
+              </div>
+              <button type="button" class="booking-toggle-btn" id="toggleBookingSectionBtn" style="display:none;" onclick="toggleBookingSection()">
+                🚴 訂車單
               </button>
-              <span class="hint" id="bookingToggleHint">未展開時僅建立客戶與車輛檔案</span>
             </div>
 
             <div id="bookingOrderSection" class="delivery-order-box" style="display:none;">
-              <div class="delivery-box-title">
-                <span>🚴 訂車單與組合方案</span>
-                <span class="hint">打勾「須訂貨」會自動串聯客定排程並合併計入總價</span>
-              </div>
-
               <div class="grid-2" style="margin-bottom:8px;">
                 <div>
                   <label style="margin-top:0;">變速系統（Shimano / SRAM）</label>
@@ -1692,11 +2159,6 @@
                 </div>
               </div>
 
-              <div class="order-cat-switch">
-                <button type="button" class="order-cat-btn active" id="catCompleteBtn" onclick="setOrderCategory('complete')">🚲 成車</button>
-                <button type="button" class="order-cat-btn" id="catBuildBtn" onclick="setOrderCategory('build')">🛠️ 組車方案</button>
-              </div>
-
               <div id="completeBikeSection" class="complete-bike-panel">
                 <div class="spec-row-2-order">
                   <div class="top-field-col">
@@ -1711,7 +2173,7 @@
                     </div>
                   </div>
                   <div class="top-field-col" style="align-items:center;">
-                    <span class="top-field-label">須訂貨</span>
+                    <span class="top-field-label">📦</span>
                     <div class="top-check-wrap">
                       <input type="checkbox" id="needOrderCompleteBike" onchange="recalcOrderTotalFromSpec()" />
                     </div>
@@ -1733,7 +2195,7 @@
                     </div>
                   </div>
                   <div class="top-field-col" style="align-items:center;">
-                    <span class="top-field-label">須訂貨</span>
+                    <span class="top-field-label">📦</span>
                     <div class="top-check-wrap">
                       <input type="checkbox" id="needOrderFrame" onchange="recalcOrderTotalFromSpec()" />
                     </div>
@@ -1761,7 +2223,7 @@
                     </div>
                   </div>
                   <div class="top-field-col" style="align-items:center;">
-                    <span class="top-field-label">須訂貨</span>
+                    <span class="top-field-label">📦</span>
                     <div class="top-check-wrap">
                       <input type="checkbox" id="needOrderGroupset" onchange="recalcOrderTotalFromSpec()" />
                     </div>
@@ -1795,7 +2257,7 @@
                     </div>
                   </div>
                   <div class="top-field-col" style="align-items:center;">
-                    <span class="top-field-label">須訂貨</span>
+                    <span class="top-field-label">📦</span>
                     <div class="top-check-wrap">
                       <input type="checkbox" id="needOrderHandlebar" onchange="recalcOrderTotalFromSpec()" />
                     </div>
@@ -1822,7 +2284,7 @@
                     </div>
                   </div>
                   <div class="top-field-col" style="align-items:center;">
-                    <span class="top-field-label">須訂貨</span>
+                    <span class="top-field-label">📦</span>
                     <div class="top-check-wrap">
                       <input type="checkbox" id="needOrderSaddle" onchange="recalcOrderTotalFromSpec()" />
                     </div>
@@ -1842,7 +2304,7 @@
                     </div>
                   </div>
                   <div class="top-field-col" style="align-items:center;">
-                    <span class="top-field-label">須訂貨</span>
+                    <span class="top-field-label">📦</span>
                     <div class="top-check-wrap">
                       <input type="checkbox" id="needOrderWheelset" onchange="recalcOrderTotalFromSpec()" />
                     </div>
@@ -1869,7 +2331,7 @@
                     </div>
                   </div>
                   <div class="top-field-col" style="align-items:center;">
-                    <span class="top-field-label">須訂貨</span>
+                    <span class="top-field-label">📦</span>
                     <div class="top-check-wrap">
                       <input type="checkbox" id="needOrderTire" onchange="recalcOrderTotalFromSpec()" />
                     </div>
@@ -1877,37 +2339,19 @@
                 </div>
               </div>
 
-              <div class="booking-extra-item-box">
-                <div class="booking-extra-title">
-                  <span>＋ 單次追加項目（品項／單價／數量／須訂貨）</span>
-                  <span class="hint">僅限本次計算，重新整理不保留；無論是否須訂貨皆計入總價</span>
-                </div>
-                <div class="booking-extra-grid">
-                  <div class="top-field-col">
-                    <span class="top-field-label">品項</span>
-                    <input type="text" id="bookingExtraName" placeholder="例如：水壺架 / 把帶 / 踏板..." />
+              <div class="booking-extra-item-box" style="padding:8px 10px;">
+                <div style="display:flex; flex-wrap:nowrap; gap:6px; align-items:center; overflow-x:auto;">
+                  <input type="text" id="bookingExtraName" placeholder="品項..." style="flex:1.4; min-width:110px; width:auto !important;" />
+                  <div class="price-unit-wrap" style="width:94px; flex:0 0 auto;">
+                    <input type="number" id="bookingExtraPrice" placeholder="單價" min="0" step="1" style="width:68px !important;" />
+                    <span class="unit-tag">元</span>
                   </div>
-                  <div class="top-field-col">
-                    <span class="top-field-label">單價</span>
-                    <div class="price-unit-wrap">
-                      <input type="number" id="bookingExtraPrice" min="0" step="1" placeholder="" />
-                      <span class="unit-tag">元</span>
-                    </div>
-                  </div>
-                  <div class="top-field-col">
-                    <span class="top-field-label">數量</span>
-                    <input type="number" id="bookingExtraQty" value="1" min="1" step="1" />
-                  </div>
-                  <div class="top-field-col" style="align-items:center;">
-                    <span class="top-field-label">須訂貨</span>
-                    <div class="top-check-wrap">
-                      <input type="checkbox" id="bookingExtraNeedOrder" />
-                    </div>
-                  </div>
-                  <div class="top-field-col">
-                    <span class="top-field-label">&nbsp;</span>
-                    <button type="button" class="btn btn-teal" style="height:33px; padding:0 10px;" onclick="addBookingExtraItem()">＋ 加入本次</button>
-                  </div>
+                  <input type="number" id="bookingExtraQty" value="1" min="1" step="1" title="數量" style="width:52px !important; flex:0 0 auto; text-align:center;" />
+                  <label title="📦 須訂貨" style="display:inline-flex; align-items:center; gap:3px; margin:0; padding:0 4px; cursor:pointer; flex:0 0 auto; font-size:13px;">
+                    <input type="checkbox" id="bookingExtraNeedOrder" style="width:15px; height:15px; margin:0;" />
+                    <span>📦</span>
+                  </label>
+                  <button type="button" class="btn btn-teal" style="height:31px; padding:0 10px; flex:0 0 auto; white-space:nowrap;" onclick="addBookingExtraItem()">＋ 加入</button>
                 </div>
                 <div id="bookingExtraItemsList"></div>
               </div>
@@ -2068,11 +2512,9 @@
           <label id="noteLabel">本次備註</label>
           <textarea id="note" placeholder="例如：異音排除、零件狀況、騎乘習慣、下次建議..."></textarea>
 
-          <!-- 是誰在實作／服務（僅保留六位人員按鈕） -->
-          <div class="staff-box">
-            <label style="margin-top:0;">👤 是誰在實作／服務</label>
+          <div class="staff-box" style="padding:8px 10px; margin-top:10px;">
             <input type="hidden" id="serviceStaff" value="" />
-            <div class="staff-quick-btns" id="staffQuickBtns">
+            <div class="staff-quick-btns" id="staffQuickBtns" style="margin-top:0;">
               <button type="button" class="staff-chip-btn" onclick="selectStaffName('小陳')">小陳</button>
               <button type="button" class="staff-chip-btn" onclick="selectStaffName('Ted')">Ted</button>
               <button type="button" class="staff-chip-btn" onclick="selectStaffName('至顗')">至顗</button>
@@ -2110,8 +2552,8 @@
 
       <!-- 1. 未完成的工單 -->
       <div class="wip-card-outer" id="rightPane_pending">
-        <div class="wip-header-bar">
-          <div class="wip-header-top-line">
+        <div class="wip-header-bar" style="padding-bottom:6px;">
+          <div class="wip-header-top-line" style="display:none;">
             <div class="wip-title-group">
               <h2>⏳ 待處理工單</h2>
               <span class="wip-count-badge" id="pendingCountBadge">待開始 0 筆</span>
@@ -2122,12 +2564,11 @@
             </div>
           </div>
           <div class="wip-right-meta">
-            <span class="bike-breakdown-summary" id="pendingBikeSummary">大保養 0 台・小保養 0 台・維修 0 台</span>
+            <span class="bike-breakdown-summary" id="pendingBikeSummary" style="display:none;">大保養 0 台・小保養 0 台・維修 0 台</span>
             <div class="quick-cat-chips">
-              <button type="button" class="quick-cat-chip active" id="pendingQuickCat_all" onclick="setPendingCategoryQuickFilter('all')">全部 (0)</button>
-              <button type="button" class="quick-cat-chip" id="pendingQuickCat_repair" onclick="setPendingCategoryQuickFilter('repair')">🔧 純維修 (0)</button>
-              <button type="button" class="quick-cat-chip" id="pendingQuickCat_maint" onclick="setPendingCategoryQuickFilter('maint')">✨ 大/小保養 (0)</button>
-              <button type="button" class="quick-cat-chip" id="pendingQuickCat_waiting" onclick="setPendingCategoryQuickFilter('waiting')">⏳ 等貨中 (0)</button>
+              <button type="button" class="quick-cat-chip" id="pendingQuickCat_bigMaint" onclick="setPendingCategoryQuickFilter('bigMaint')">大保養 0</button>
+              <button type="button" class="quick-cat-chip" id="pendingQuickCat_smallMaint" onclick="setPendingCategoryQuickFilter('smallMaint')">小保養 0</button>
+              <button type="button" class="quick-cat-chip" id="pendingQuickCat_waiting" onclick="setPendingCategoryQuickFilter('waiting')">等候中 0</button>
             </div>
           </div>
         </div>
@@ -2141,15 +2582,15 @@
 
       <!-- 2. 進行中的工單 -->
       <div class="wip-card-outer active-work-outer" id="rightPane_wip" style="display:none;">
-        <div class="wip-header-bar">
-          <div class="wip-header-top-line">
+        <div class="wip-header-bar" style="padding-bottom:6px;">
+          <div class="wip-header-top-line" style="display:none;">
             <div class="wip-title-group">
               <h2>🔧 進行中工單</h2>
               <span class="wip-count-badge blue-badge" id="wipCountBadge">進行中 0 筆・逾10天 0 筆</span>
             </div>
           </div>
           <div class="wip-right-meta">
-            <span class="bike-breakdown-summary" id="wipBikeSummary">大保養 0 台・小保養 0 台・維修 0 台</span>
+            <span class="bike-breakdown-summary" id="wipBikeSummary" style="display:none;">大保養 0 台・小保養 0 台・維修 0 台</span>
             <div class="wip-filter-tabs">
               <button type="button" class="wip-tab active" id="wipTabActive" onclick="setWipTab('active')">進行中</button>
               <button type="button" class="wip-tab" id="wipTabNotified" onclick="setWipTab('notified')">已通知</button>
@@ -2328,15 +2769,22 @@
       autofilledCustomerId = cust.id;
 
       const bikes = getCustomerBikesSummary(cust);
-      if (autoPickLatestBike && bikeInput && !bikeInput.value.trim() && bikes.length > 0) {
-        const latestBike = [...bikes].sort((a, b) => (b.lastTs || 0) - (a.lastTs || 0))[0];
-        if (latestBike && latestBike.bikeModel) {
-          bikeInput.value = latestBike.bikeModel;
+      if (autoPickLatestBike && bikeInput) {
+        if (bikes.length === 1) {
+          bikeInput.value = bikes[0].bikeModel || "";
+        } else if (bikes.length > 1) {
+          const latestBike = [...bikes].sort((a, b) => (b.lastTs || 0) - (a.lastTs || 0))[0];
+          bikeInput.value = (latestBike && latestBike.bikeModel) ? latestBike.bikeModel : "";
+        } else {
+          bikeInput.value = "";
         }
       }
 
       onCustomerIdentityInput();
       updateAutofillBanner(cust);
+      if (typeof renderLiveWorkOrderPreview === "function") {
+        renderLiveWorkOrderPreview();
+      }
     }
 
     function clearAutofilledCustomer() {
@@ -3259,7 +3707,7 @@
         <body>
           <div class="hdr">
             <div class="hdr-title">${escapeHtml(docTitle)}</div>
-            <div class="hdr-sub">開單時間：${escapeHtml(dateStr)}｜實作／服務：${escapeHtml(serviceStaff || "我")}</div>
+            <div class="hdr-sub">開單時間：${escapeHtml(dateStr)}｜創單人：${escapeHtml(serviceStaff || "未指定")}｜實作人：${escapeHtml(serviceStaff || "未指定")}</div>
           </div>
 
           <div class="meta">
@@ -4730,6 +5178,7 @@
             </button>`
           : "";
 
+        const dateOnly = String(visit.date || "").split(/[\sT]/)[0] || String(visit.date || "");
         const bodyHtml = `
           <div class="wip-top-row">
             <div>
@@ -4748,17 +5197,28 @@
             <div class="detail-lines">${itemLines}</div>
           </div>
           <div class="wip-sub" style="font-size:11.5px; color:#6b7280;">
-            建單：${escapeHtml(visit.date)}${visit.arrivedAt ? `<br/>到貨：${escapeHtml(visit.arrivedAt)}` : ""}
+            建單：${escapeHtml(dateOnly)}${visit.arrivedAt ? `<br/>到貨：${escapeHtml(String(visit.arrivedAt).split(/[\sT]/)[0] || visit.arrivedAt)}` : ""}
           </div>
           ${visit.note ? `<div class="wip-sub" style="color:#374151;">備註：${escapeHtml(visit.note)}</div>` : ""}
+        `;
+
+        const staffChoices = ["小陳", "Ted", "至顗", "小謝", "Teu", "耳根"];
+        const doerVal = visit.doerStaff || visit.serviceStaff || "";
+        const doerSelectHtml = `
+          <select title="選擇是誰要做" onchange="setOrderDoerStaff('${escapeJs(customerId)}', '${escapeJs(visit.id)}', this.value)"
+            style="width:auto; min-width:86px; padding:5px 7px; font-size:12px; font-weight:700; border-radius:8px; border:1px solid #cbd5e1; background:#fff;">
+            <option value="">誰要做▼</option>
+            ${staffChoices.map(sc => `<option value="${escapeAttr(sc)}" ${doerVal === sc ? "selected" : ""}>${escapeHtml(sc)}</option>`).join("")}
+          </select>
         `;
 
         return `
           <div class="${cardCls}">
             ${renderCardBodyWithReadMore("pending_" + visit.id, bodyHtml, customerId, visit.id)}
-            <div class="pending-action-row ${hasLinkedCustom ? "has-arrive" : ""}">
+            <div class="pending-action-row ${hasLinkedCustom ? "has-arrive" : ""}" style="display:flex; gap:6px; align-items:center;">
               ${arriveBtnHtml}
-              <button type="button" class="start-work-btn" onclick="startServiceOrder('${customerId}', '${visit.id}')">
+              ${doerSelectHtml}
+              <button type="button" class="start-work-btn" style="flex:1 1 auto;" onclick="startServiceOrder('${customerId}', '${visit.id}')">
                 ▶ 開始實作
               </button>
             </div>
@@ -4778,10 +5238,10 @@
 
       document.getElementById("wipCountBadge").textContent =
         `進行中 ${activeTotal} 筆・逾10天 ${notified10dOrders.length} 筆`;
-      document.getElementById("wipTabActive").textContent = `進行中（${activeOrders.length}）`;
-      document.getElementById("wipTabNotified").textContent = `已通知（${notifiedOrders.length}）`;
-      document.getElementById("wipTabNotified10d").textContent = `逾10天未取（${notified10dOrders.length}）`;
-      document.getElementById("wipTabPicked").textContent = `已取車（${pickedOrders.length}）`;
+      document.getElementById("wipTabActive").textContent = `進行中`;
+      document.getElementById("wipTabNotified").textContent = `已通知`;
+      document.getElementById("wipTabNotified10d").textContent = `逾10天未取`;
+      document.getElementById("wipTabPicked").textContent = `已取車`;
 
       let filtered = [];
       if (wipTab === "active") filtered = activeOrders;
@@ -5424,6 +5884,10 @@
       }
 
       const bikes = getCustomerBikesSummary(matched);
+      const bikeInputEl = document.getElementById("bikeModel");
+      if (!editingTarget && bikeInputEl && bikes.length === 1 && !bikeInputEl.value.trim()) {
+        bikeInputEl.value = bikes[0].bikeModel || "";
+      }
       if (bikes.length === 0) {
         chipsEl.innerHTML = "";
         return;
@@ -5432,7 +5896,7 @@
       const currentBike = document.getElementById("bikeModel").value.trim();
       const dd = document.getElementById("bikeQuickDropdown");
       if (dd) {
-        dd.innerHTML = `<option value="">選車型▼</option>` + bikes.map(b =>
+        dd.innerHTML = `<option value="">${bikes.length === 1 ? escapeHtml(bikes[0].bikeModel) : "選車型▼"}</option>` + bikes.map(b =>
           `<option value="${escapeAttr(b.bikeModel)}" ${currentBike === b.bikeModel ? "selected" : ""}>${escapeHtml(b.bikeModel)}</option>`
         ).join("");
       }
@@ -7879,6 +8343,21 @@
       if (btn) btn.classList.toggle("active", k === paneKey);
       if (panel) panel.style.display = (k === paneKey) ? "flex" : "none";
     });
+
+    if (paneKey === "pending" && typeof renderPendingServiceOrders === "function") renderPendingServiceOrders();
+    if (paneKey === "wip" && typeof renderWipOrders === "function") renderWipOrders();
+    if (paneKey === "custom" && typeof renderCustomOrders === "function") renderCustomOrders();
+    if (paneKey === "booking" && typeof renderBookingOrders === "function") renderBookingOrders();
+
+    if (window.innerWidth <= 768) {
+      const activePanel = document.getElementById("rightPane_" + paneKey);
+      const switcherBar = document.querySelector(".right-top-switcher-bar");
+      const targetEl = switcherBar || activePanel;
+      if (targetEl) {
+        const y = targetEl.getBoundingClientRect().top + window.scrollY - 62;
+        window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+      }
+    }
   }
 
   function jumpToCreateOrderForm() {
@@ -7897,13 +8376,30 @@
     }
   }
 
+  function handleHeaderDataMenuSelect(val) {
+    const sel = document.getElementById("headerDataMenuSelect");
+    if (val === "sync") {
+      if (typeof manualSyncCloud === "function") manualSyncCloud();
+    } else if (val === "export") {
+      if (typeof exportData === "function") exportData();
+    } else if (val === "import") {
+      const inp = document.getElementById("importFile");
+      if (inp) inp.click();
+    }
+    if (sel) sel.value = "";
+  }
+
   function setPendingCategoryQuickFilter(cat) {
-    pendingCategoryFilter = cat;
-    ["all", "repair", "maint", "waiting"].forEach(k => {
+    if (pendingCategoryFilter === cat) {
+      pendingCategoryFilter = "all";
+    } else {
+      pendingCategoryFilter = cat;
+    }
+    ["bigMaint", "smallMaint", "waiting"].forEach(k => {
       const el = document.getElementById("pendingQuickCat_" + k);
-      if (el) el.classList.toggle("active", k === cat);
+      if (el) el.classList.toggle("active", pendingCategoryFilter === k);
     });
-    if (cat === "waiting") {
+    if (pendingCategoryFilter === "waiting") {
       setPendingFilter("waiting");
     } else {
       if (pendingFilter !== "all") {
@@ -7924,18 +8420,18 @@
     const cards = grid.querySelectorAll(".wip-item-card");
     cards.forEach(card => {
       const txt = card.textContent || "";
-      const isRepair = txt.includes("[維修]") || txt.includes("[臨時維修]") || txt.includes("變速") || txt.includes("煞車") || txt.includes("內外線") || txt.includes("維修");
-      const isMaint = txt.includes("大保養") || txt.includes("小保養");
+      const hasBig = txt.includes("大保養");
+      const hasSmall = txt.includes("小保養");
       const isWaiting = card.classList.contains("waiting-part");
 
       if (pendingCategoryFilter === "all") {
         card.style.display = "";
       } else if (pendingCategoryFilter === "waiting") {
         card.style.display = isWaiting ? "" : "none";
-      } else if (pendingCategoryFilter === "repair") {
-        card.style.display = (isRepair && !isMaint) ? "" : "none";
-      } else if (pendingCategoryFilter === "maint") {
-        card.style.display = isMaint ? "" : "none";
+      } else if (pendingCategoryFilter === "bigMaint") {
+        card.style.display = hasBig ? "" : "none";
+      } else if (pendingCategoryFilter === "smallMaint") {
+        card.style.display = hasSmall ? "" : "none";
       }
     });
   }
@@ -7962,28 +8458,24 @@
       setCnt("rightTabCnt_custom", customAll.length);
       setCnt("rightTabCnt_booking", bookingAll.length);
 
-      let repairCnt = 0;
-      let maintCnt = 0;
+      let bigMaintCnt = 0;
+      let smallMaintCnt = 0;
       let waitCnt = 0;
       pendingAll.forEach(o => {
         const v = o.visit || {};
         const items = Array.isArray(v.items) ? v.items : [];
-        const hasMaint = items.some(it => String(it.name || "").includes("大保養") || String(it.name || "").includes("小保養"));
-        const hasRepair = items.some(it => it.type === "repair");
+        if (items.some(it => String(it.name || "").includes("大保養"))) bigMaintCnt++;
+        if (items.some(it => String(it.name || "").includes("小保養"))) smallMaintCnt++;
         const hasLinked = !!v.linkedCustomVisitId || (Array.isArray(v.waitingCustomItems) && v.waitingCustomItems.length > 0);
         if (hasLinked && !v.partArrived) waitCnt++;
-        if (hasMaint) maintCnt++;
-        else if (hasRepair) repairCnt++;
       });
 
-      const qAll = document.getElementById("pendingQuickCat_all");
-      const qRep = document.getElementById("pendingQuickCat_repair");
-      const qMnt = document.getElementById("pendingQuickCat_maint");
+      const qBig = document.getElementById("pendingQuickCat_bigMaint");
+      const qSml = document.getElementById("pendingQuickCat_smallMaint");
       const qWit = document.getElementById("pendingQuickCat_waiting");
-      if (qAll) qAll.textContent = `全部 (${pendingAll.length})`;
-      if (qRep) qRep.textContent = `🔧 純維修 (${repairCnt})`;
-      if (qMnt) qMnt.textContent = `✨ 大/小保養 (${maintCnt})`;
-      if (qWit) qWit.textContent = `⏳ 等貨中 (${waitCnt})`;
+      if (qBig) qBig.textContent = `大保養 ${bigMaintCnt}`;
+      if (qSml) qSml.textContent = `小保養 ${smallMaintCnt}`;
+      if (qWit) qWit.textContent = `等候中 ${waitCnt}`;
 
       applyPendingCategoryDOMFilter();
     } catch (e) {
@@ -7991,27 +8483,134 @@
     }
   }
 
+  function formatWeeksPrefixForDue(visit) {
+    if (!visit) return "";
+    if (visit.estimatedWeeksLabel) return String(visit.estimatedWeeksLabel);
+    if (!visit.dueDate) return "";
+    const baseMs = typeof visit.timestamp === "number" && !isNaN(visit.timestamp)
+      ? visit.timestamp
+      : Date.parse(String(visit.date || "").replace(/\//g, "-"));
+    const dueMs = Date.parse(String(visit.dueDate).replace(/\//g, "-"));
+    if (isNaN(baseMs) || isNaN(dueMs)) return "";
+    const diffDays = Math.round((dueMs - baseMs) / (1000 * 60 * 60 * 24));
+    if (diffDays >= 5 && diffDays <= 9) return "一週";
+    if (diffDays >= 11 && diffDays <= 17) return "兩個禮拜";
+    if (diffDays >= 18 && diffDays <= 24) return "三個禮拜";
+    if (diffDays > 0) {
+      const wks = Math.max(1, Math.round(diffDays / 7));
+      return wks === 2 ? "兩個禮拜" : `${wks}週`;
+    }
+    return "";
+  }
+
   function enhanceRightCardsScannability() {
     ["pendingGrid", "wipGrid", "customGrid", "bookingGrid"].forEach(gridId => {
       const grid = document.getElementById(gridId);
       if (!grid) return;
       grid.querySelectorAll(".wip-item-card").forEach(card => {
-        if (card.dataset.enhancedSummary === "1") return;
+        // 1. 大標題改為登記的「車型」（原本許醫師、鄧先生放主標題位置，改為車型放主標題，客戶名移至下方 sub）
+        const topRow = card.querySelector(".wip-top-row");
+        const custLink = topRow ? topRow.querySelector(".wip-customer-link") : null;
+        if (topRow && custLink && !card.dataset.bikeTitlePromoted) {
+          card.dataset.bikeTitlePromoted = "1";
+          const custName = custLink.textContent.trim();
+          const phoneSpan = custLink.nextElementSibling;
+          const phoneText = phoneSpan ? phoneSpan.textContent.trim() : "";
+          const subEl = card.querySelector(".wip-sub");
+          let bikeTitle = "";
+          if (subEl) {
+            const m = (subEl.innerHTML || "").match(/車型：<\/strong>([^<]+)/);
+            if (m && m[1]) bikeTitle = m[1].trim();
+          }
+          if (!bikeTitle) bikeTitle = "未命名車輛";
+
+          const titleWrap = custLink.parentElement;
+          if (titleWrap) {
+            titleWrap.innerHTML = `<span class="wip-customer-link" style="text-decoration:none; color:#0f172a; font-size:14.5px;">🚲 ${escapeHtml(bikeTitle)}</span>`;
+          }
+
+          // 精簡縮圖：砍掉「客戶：」、「實作／服務：／實作人員：及人名」、以及重複的「車型：...」
+          card.querySelectorAll(".wip-sub").forEach(sEl => {
+            let html = sEl.innerHTML || "";
+            html = html.replace(/<strong>客戶：<\/strong>[^<｜<br>]*(?:<span[^>]*>.*?<\/span>)?\s*｜?/g, "");
+            html = html.replace(/<strong>實作／服務：<\/strong>[^<｜<br>]*｜?/g, "");
+            html = html.replace(/<strong>實作人員：<\/strong>[^<｜<br>]*｜?/g, "");
+            html = html.replace(/<strong>車型：<\/strong>[^<｜<br>]*/g, "");
+            html = html.replace(/(?:<br\s*\/?>\s*){2,}/gi, "<br/>");
+            html = html.replace(/^\s*(?:<br\s*\/?>|｜|\s)+/i, "");
+            html = html.replace(/(?:<br\s*\/?>|｜|\s)+$/i, "");
+            // 建單只留日期（去掉時間點）
+            html = html.replace(/(建單[：:]\s*)(\d{4}[-/]\d{1,2}[-/]\d{1,2})(?:[T\s]+\d{1,2}:\d{2}(?::\d{2})?)?/g, "$1$2");
+            sEl.innerHTML = html;
+          });
+        }
+
+        // 任何卡片內的「建單：日期 時間」都只留日期
+        card.querySelectorAll(".wip-sub").forEach(sEl => {
+          let h = sEl.innerHTML || "";
+          const nextH = h.replace(/(建單[：:]\s*)(\d{4}[-/]\d{1,2}[-/]\d{1,2})(?:[T\s]+\d{1,2}:\d{2}(?::\d{2})?)?/g, "$1$2");
+          if (nextH !== h) sEl.innerHTML = nextH;
+        });
+
+        // 2. 期限前面加上週數提示（例如：兩個禮拜｜期限：2026-12-20）
+        const dueTag = topRow ? topRow.querySelector(".wip-due-tag") : null;
+        if (dueTag && !dueTag.dataset.weeksPatched) {
+          dueTag.dataset.weeksPatched = "1";
+          const rawDueTxt = dueTag.textContent.trim();
+          const dateMatch = rawDueTxt.match(/(\d{4}-\d{2}-\d{2})/);
+          if (dateMatch && dateMatch[1]) {
+            const dStr = dateMatch[1];
+            const baseMs = Date.now();
+            const dueMs = Date.parse(dStr);
+            const diffDays = Math.round((dueMs - baseMs) / (1000 * 60 * 60 * 24));
+            let wkPrefix = "";
+            if (diffDays >= 5 && diffDays <= 9) wkPrefix = "一週";
+            else if (diffDays >= 11 && diffDays <= 17) wkPrefix = "兩個禮拜";
+            else if (diffDays >= 18 && diffDays <= 24) wkPrefix = "三個禮拜";
+            else if (diffDays > 0) {
+              const w = Math.max(1, Math.round(diffDays / 7));
+              wkPrefix = w === 2 ? "兩個禮拜" : `${w}週`;
+            }
+            if (wkPrefix && !rawDueTxt.startsWith(wkPrefix)) {
+              dueTag.textContent = `${wkPrefix}｜${rawDueTxt}`;
+            }
+          }
+        }
+
+        // 3. 摘要列去掉「工項：」兩字，直接寫項目（例如：小保養）
+        if (card.dataset.enhancedSummary === "1") {
+          const existingSum = card.querySelector(".card-quick-items-summary");
+          if (existingSum && existingSum.textContent.startsWith("工項：")) {
+            existingSum.textContent = existingSum.textContent.replace(/^工項：\s*/, "");
+          }
+          return;
+        }
         card.dataset.enhancedSummary = "1";
 
         const detailDivs = Array.from(card.querySelectorAll(".detail-lines div"))
           .map(d => d.textContent.replace(/^•\s*/, "").replace(/（[^）]*元[^）]*）/g, "").trim())
           .filter(t => t && t !== "無明細");
 
-        const topRow = card.querySelector(".wip-top-row");
         if (topRow && detailDivs.length > 0) {
           const summaryBar = document.createElement("div");
           summaryBar.className = "card-quick-items-summary";
           const preview = detailDivs.slice(0, 2).join(" ＋ ") + (detailDivs.length > 2 ? ` ...等${detailDivs.length}項` : "");
-          summaryBar.textContent = `工項：${preview}`;
+          summaryBar.textContent = preview;
           topRow.insertAdjacentElement("afterend", summaryBar);
         }
 
+        const clampBox = card.querySelector(".wip-body-clamp");
+        if (clampBox) {
+          card.classList.toggle("card-is-expanded", clampBox.classList.contains("expanded"));
+        }
+        if (clampBox && !clampBox.classList.contains("expanded")) {
+          clampBox.querySelectorAll(".wip-sub").forEach(subNode => {
+            const txt = subNode.textContent || "";
+            if (txt.includes("金額") || txt.includes("總價") || txt.includes("工單項目") || txt.includes("項目") || txt.includes("明細")) {
+              subNode.style.display = "none";
+            }
+          });
+        }
         const fullTxt = card.textContent || "";
         if (gridId === "pendingGrid" || gridId === "wipGrid") {
           if (fullTxt.includes("大保養") || fullTxt.includes("小保養")) {
@@ -8120,7 +8719,7 @@
     box.innerHTML = `
       <div class="receipt-paper-hdr">
         <div class="receipt-paper-title">${isCustom ? "客定訂單明細預覽" : "維修保養工單預覽"}</div>
-        <div class="receipt-paper-sub">實作／服務：${escapeHtml(staff || "未指定")}</div>
+        <div class="receipt-paper-sub">創單人：${escapeHtml(staff || "未指定")}｜實作人：${escapeHtml(staff || "未指定")}</div>
       </div>
       <div class="receipt-meta-grid">
         <span><strong>客戶：</strong>${escapeHtml(name)}</span>
@@ -8233,7 +8832,6 @@
     <section class="card customer-page-card">
       <div class="customer-page-hdr">
         <h2 style="border:none; margin:0; padding:0;">👤 客戶資料與歷史紀錄</h2>
-        <button type="button" class="major-tab-btn active" onclick="switchMajorPageTab('workorder')">← 回到工單分頁</button>
       </div>
       <div class="search-box" style="margin-top:10px; max-width:440px;">
         <input type="text" id="customerTabSearchInput" placeholder="搜尋客戶姓名、電話或車型..." oninput="onCustomerTabSearchInput(this.value)" />
@@ -8257,10 +8855,14 @@
   };
 
   function toggleConsumableExpandCard(partKey) {
+    const prevY = window.scrollY;
     if (!window.openConsumableCards) window.openConsumableCards = {};
     window.openConsumableCards[partKey] = !window.openConsumableCards[partKey];
     if (typeof renderNewWorkOrderBlocks === "function") renderNewWorkOrderBlocks();
     if (typeof updateTotal === "function") updateTotal();
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: prevY, behavior: "instant" });
+    });
   }
 
   window.getPartOptions = function (partKey) {
@@ -8361,15 +8963,16 @@
 
 
 <script>
-  const SRAM_BRAKE_PAD_CATALOG = [
-    { brand: "SRAM", label: "SRAM Red / Force / Rival AXS 碟煞來令片（均德參考）", price: 680 },
-    { brand: "SRAM", label: "SRAM Level / Elixir 碟煞來令片（均德參考）", price: 520 },
-    { brand: "SwissStop", label: "SwissStop Disc 34C / EXOTherm2 煞車皮", price: 980 }
+  const SWISSSTOP_BRAKE_PAD_CATALOG = [
+    { brand: "SwissStop", label: "BlackPrince 碳纖維框煞車塊（鈞德 NT$1,600）", price: 1600 },
+    { brand: "SwissStop", label: "BXP 藍色／鋁合金框煞車塊（鈞德 NT$1,000）", price: 1000 },
+    { brand: "SwissStop", label: "YellowKing 碳纖維框煞車塊（鈞德 NT$1,500）", price: 1500 },
+    { brand: "SwissStop", label: "OriginalBlack 鋁合金框煞車塊（鈞德 NT$600）", price: 600 }
   ];
 
   function getGoldCablePrice(kind) {
-    // 煞車線多以兩條一組販售（單條約 550 元，兩條一組 1,100 元）；變速線單條 550 元
-    return kind === "brake" ? 1100 : 550;
+    // 依店家設定：金鑽煞車線與金鑽變速線皆為 1,100 元
+    return kind === "brake" ? 1100 : 1100;
   }
 
   function calcLiveCableTotal() {
@@ -8386,16 +8989,12 @@
     const curPrice = Number(st.price) || 0;
     const curModel = st.model || "";
 
-    const brandBtns = ["SRAM", "SwissStop"].map(b => `
+    const brandBtns = ["SwissStop"].map(b => `
       <button type="button" class="brand-choice-btn ${curBrand === b ? "active" : ""}"
         onclick="selectBrakePadBrand('${b}')">${b}</button>
     `).join("");
 
-    const opts = curBrand
-      ? SRAM_BRAKE_PAD_CATALOG.filter(item => item.brand === curBrand)
-      : SRAM_BRAKE_PAD_CATALOG;
-
-    const optBtns = opts.map(o => `
+    const optBtns = SWISSSTOP_BRAKE_PAD_CATALOG.map(o => `
       <button type="button" class="price-preset-btn ${curModel === o.label ? "active" : ""}"
         style="flex:1 1 100%; text-align:left; font-size:11.5px;"
         onclick="selectBrakePadOption('${escapeJs(o.label)}', ${o.price})">
@@ -8428,11 +9027,6 @@
 
   function selectBrakePadBrand(b) {
     consumableUIState.brakePad.brand = b;
-    const firstMatch = SRAM_BRAKE_PAD_CATALOG.find(item => item.brand === b);
-    if (firstMatch) {
-      consumableUIState.brakePad.model = firstMatch.label;
-      consumableUIState.brakePad.price = firstMatch.price;
-    }
     renderNewWorkOrderBlocks();
     updateTotal();
   }
@@ -8464,5 +9058,435 @@
   }
 </script>
 
-</body>
-</html>
+
+  <div id="majorPage_schedule" class="customer-page-shell" style="display:none;">
+    <div id="mobileScheduleMountSlot"></div>
+  </div>
+
+  <style id="mobile-schedule-tab-v58">
+    @media (max-width: 768px) {
+      /* 手機上方保留三個分頁按鈕（工單、客戶資料、排程） */
+      #majorTabBtn_workorder {
+        display: inline-flex !important;
+      }
+
+      /* 預計完成時間格子縮短，避免佔據過長高度 */
+      #dueDateFieldWrap {
+        margin-top: 4px !important;
+      }
+      #dueDateFieldWrap label {
+        margin: 2px 0 2px !important;
+        font-size: 12px !important;
+      }
+      .weeks-and-date-row {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 4px !important;
+      }
+      .weeks-and-date-row .weeks-btn-group {
+        display: inline-flex !important;
+        flex: 1 1 auto !important;
+        gap: 4px !important;
+      }
+      .week-choice-btn {
+        width: auto !important;
+        flex: 1 1 0 !important;
+        padding: 5px 6px !important;
+        font-size: 12px !important;
+      }
+      .date-pick-toggle-btn {
+        width: auto !important;
+        flex: 0 0 auto !important;
+        padding: 5px 8px !important;
+        font-size: 11.5px !important;
+      }
+      .custom-due-date-input {
+        width: auto !important;
+        max-width: 135px !important;
+        height: 28px !important;
+        font-size: 12px !important;
+      }
+
+      /* 排程分頁與客戶資料分頁在手機上直接跳頁、互不干擾 */
+      body:not(.mobile-on-schedule-tab) .right-schedule-dock {
+        display: none !important;
+      }
+      body.mobile-on-schedule-tab .workspace-shell {
+        display: none !important;
+      }
+      body.mobile-on-schedule-tab #majorPage_customer {
+        display: none !important;
+      }
+      body.mobile-on-schedule-tab #majorPage_schedule {
+        display: block !important;
+      }
+      body.mobile-on-customer-tab .workspace-shell {
+        display: none !important;
+      }
+      body.mobile-on-customer-tab #majorPage_schedule {
+        display: none !important;
+      }
+      body.mobile-on-customer-tab #majorPage_customer {
+        display: block !important;
+      }
+
+      body.mobile-on-schedule-tab .right-schedule-dock {
+        display: flex !important;
+        position: static !important;
+        height: auto !important;
+        max-height: none !important;
+        width: 100% !important;
+      }
+      body.mobile-on-schedule-tab .right-top-switcher-bar {
+        position: sticky !important;
+        top: 52px !important;
+        z-index: 20 !important;
+      }
+      body.mobile-on-schedule-tab .wip-card-outer {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin-bottom: 10px !important;
+      }
+      body.mobile-on-schedule-tab .wip-grid {
+        max-height: none !important;
+        overflow-y: visible !important;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const origSwitchMajor = window.switchMajorPageTab;
+      let originalScheduleParent = null;
+      let originalScheduleNextSibling = null;
+
+      function syncScheduleDockPlacement(tabKey) {
+        const dock = document.querySelector(".right-schedule-dock");
+        const slot = document.getElementById("mobileScheduleMountSlot");
+        if (!dock || !slot) return;
+
+        if (!originalScheduleParent) {
+          originalScheduleParent = dock.parentNode;
+          originalScheduleNextSibling = dock.nextSibling;
+        }
+
+        const isMobile = window.innerWidth <= 768;
+        if (tabKey === "schedule" && isMobile) {
+          if (dock.parentNode !== slot) {
+            slot.appendChild(dock);
+          }
+          document.body.classList.add("mobile-on-schedule-tab");
+        } else {
+          document.body.classList.remove("mobile-on-schedule-tab");
+          if (originalScheduleParent && dock.parentNode !== originalScheduleParent) {
+            if (originalScheduleNextSibling && originalScheduleNextSibling.parentNode === originalScheduleParent) {
+              originalScheduleParent.insertBefore(dock, originalScheduleNextSibling);
+            } else {
+              originalScheduleParent.appendChild(dock);
+            }
+          }
+        }
+      }
+
+      window.switchMajorPageTab = function (tabKey) {
+        const workPage = document.getElementById("majorPage_workorder");
+        const custPage = document.getElementById("majorPage_customer");
+        const schedPage = document.getElementById("majorPage_schedule");
+        const btnWork = document.getElementById("majorTabBtn_workorder");
+        const btnCust = document.getElementById("majorTabBtn_customer");
+        const btnSched = document.getElementById("majorTabBtn_schedule");
+
+        if (btnWork) btnWork.classList.toggle("active", tabKey === "workorder");
+        if (btnCust) btnCust.classList.toggle("active", tabKey === "customer");
+        if (btnSched) btnSched.classList.toggle("active", tabKey === "schedule");
+
+        document.body.classList.remove("mobile-on-customer-tab");
+        if (tabKey === "customer") {
+          if (workPage) workPage.style.display = "none";
+          if (custPage) custPage.style.display = "block";
+          if (schedPage) schedPage.style.display = "none";
+          if (window.innerWidth <= 768) {
+            document.body.classList.add("mobile-on-customer-tab");
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }
+          syncScheduleDockPlacement("customer");
+          if (typeof syncCustomerTabView === "function") syncCustomerTabView();
+        } else if (tabKey === "schedule") {
+          if (workPage) workPage.style.display = "none";
+          if (custPage) custPage.style.display = "none";
+          if (schedPage) schedPage.style.display = "block";
+          syncScheduleDockPlacement("schedule");
+          if (typeof renderPendingServiceOrders === "function") renderPendingServiceOrders();
+          if (typeof renderWipOrders === "function") renderWipOrders();
+          if (typeof renderCustomOrders === "function") renderCustomOrders();
+          if (typeof renderBookingOrders === "function") renderBookingOrders();
+        } else {
+          if (workPage) workPage.style.display = window.innerWidth <= 768 ? "flex" : "grid";
+          if (custPage) custPage.style.display = "none";
+          if (schedPage) schedPage.style.display = "none";
+          syncScheduleDockPlacement("workorder");
+        }
+      };
+
+      window.addEventListener("resize", () => {
+        if (document.body.classList.contains("mobile-on-schedule-tab")) {
+          syncScheduleDockPlacement("schedule");
+        } else {
+          const workPage = document.getElementById("majorPage_workorder");
+          if (workPage && workPage.style.display !== "none") {
+            workPage.style.display = window.innerWidth <= 768 ? "flex" : "grid";
+          }
+        }
+      });
+    })();
+  
+  async function setOrderDoerStaff(customerId, visitId, doerName) {
+    const cust = (customers || []).find(c => c.id === customerId);
+    if (!cust) return;
+    const visit = (cust.visits || []).find(v => v.id === visitId);
+    if (!visit) return;
+    visit.doerStaff = doerName || "";
+    if (doerName) {
+      visit.serviceStaff = doerName;
+    }
+    if (typeof saveStorage === "function") {
+      await saveStorage();
+    }
+  }
+
+
+  function pickBookingCategoryAndExpand(cat) {
+    setOrderCategory(cat);
+    toggleBookingSection(true);
+  }
+
+</script>
+<script>
+  (function () {
+    const origEnhance = window.enhanceRightCardsScannability;
+    window.enhanceRightCardsScannability = function () {
+      if (origEnhance) origEnhance.apply(this, arguments);
+      ["pendingGrid", "wipGrid", "customGrid", "bookingGrid"].forEach(gridId => {
+        const grid = document.getElementById(gridId);
+        if (!grid) return;
+        grid.querySelectorAll(".wip-item-card").forEach(card => {
+          const clampBox = card.querySelector(".wip-body-clamp");
+          if (clampBox) {
+            card.classList.toggle("card-is-expanded", clampBox.classList.contains("expanded"));
+          }
+        });
+      });
+    };
+  })();
+
+<script>
+  (function () {
+    function v69pFormatDate(raw) {
+      if (!raw) return "";
+      const part = String(raw).trim().split(/[\sT]+/)[0];
+      const m = part.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (m) return `${parseInt(m[1], 10)}年${parseInt(m[2], 10)}月${parseInt(m[3], 10)}號`;
+      return part;
+    }
+
+    function v69pPickService(card) {
+      const tags = Array.from(card.querySelectorAll(".tags .tag"));
+      if (tags.length > 0) {
+        const arr = tags.map(t => (t.textContent || "").trim().replace(/^📦\s*/, "").replace(/\s*\([^)]*\)\s*$/, "").trim()).filter(Boolean);
+        if (arr.length > 0) return arr.join("、");
+      }
+      const lines = Array.from(card.querySelectorAll(".detail-lines div"));
+      if (lines.length > 0) {
+        const arr = lines.map(d => (d.textContent || "").replace(/^[•·\s]+/, "").replace(/（[^）]*）$/, "").replace(/\[[^\]]*\]$/, "").trim()).filter(Boolean);
+        if (arr.length > 0) return arr.join("、");
+      }
+      if (card.classList.contains("onboarding")) return "建檔車輛";
+      if (card.classList.contains("custom-card")) return "客定單";
+      if (card.classList.contains("booking-card")) return "訂車單";
+      return "保養／維修";
+    }
+
+    function v69pBuildHistoryButtons() {
+      const containers = [
+        document.getElementById("customerDetail"),
+        document.getElementById("customerTabFullDetail")
+      ];
+      containers.forEach(box => {
+        if (!box) return;
+        box.querySelectorAll(".visit-card").forEach(card => {
+          if (card.dataset.v69pHistDone === "1") return;
+          card.dataset.v69pHistDone = "1";
+
+          const dateEl = card.querySelector(".visit-date");
+          const zhDate = v69pFormatDate(dateEl ? dateEl.textContent.trim() : "");
+
+          const badgeEl = card.querySelector(".bike-badge, .onboard-badge, .custom-badge-pill, .booking-badge-pill");
+          let bike = "";
+          if (badgeEl) {
+            bike = (badgeEl.textContent || "")
+              .replace(/^(🚲|🆕|📦|🚴)\s*/, "")
+              .replace(/^建檔車輛｜/, "")
+              .replace(/^訂車單｜/, "")
+              .trim();
+          }
+          if (!bike || bike === "客定單") {
+            const firstTag = card.querySelector(".tags .tag");
+            if (firstTag) {
+              bike = (firstTag.textContent || "").replace(/^📦\s*/, "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+            }
+          }
+          if (!bike) bike = "未命名車輛";
+
+          const svc = v69pPickService(card);
+          const title = [zhDate, bike, svc].filter(Boolean).join("，");
+          const detail = card.innerHTML;
+
+          card.className = "v69p-hist-item";
+          card.innerHTML = `
+            <button type="button" class="v69p-hist-btn" onclick="v69pToggleHist(this)">
+              <span>${escapeHtml(title)}</span>
+              <span style="font-size:12px; color:#2563eb; flex-shrink:0;">▼ 展開</span>
+            </button>
+            <div class="v69p-hist-body">${detail}</div>
+          `;
+        });
+      });
+    }
+
+    window.v69pToggleHist = function (btn) {
+      const item = btn ? btn.closest(".v69p-hist-item") : null;
+      if (!item) return;
+      const isOpen = item.classList.toggle("open");
+      const spans = btn.querySelectorAll("span");
+      if (spans[1]) spans[1].textContent = isOpen ? "▲ 收合" : "▼ 展開";
+    };
+
+    function v69pRefreshSchedule() {
+      if (typeof renderPendingServiceOrders === "function") renderPendingServiceOrders();
+      if (typeof renderWipOrders === "function") renderWipOrders();
+      if (typeof renderCustomOrders === "function") renderCustomOrders();
+      if (typeof renderBookingOrders === "function") renderBookingOrders();
+      if (typeof syncRightTabCounts === "function") syncRightTabCounts();
+
+      const activeKey = (typeof rightActivePane === "string" && rightActivePane) ? rightActivePane : "pending";
+      ["pending", "wip", "custom", "booking"].forEach(k => {
+        const pane = document.getElementById("rightPane_" + k);
+        const btn = document.getElementById("rightTabBtn_" + k);
+        if (btn) btn.classList.toggle("active", k === activeKey);
+        if (pane) pane.style.display = (k === activeKey) ? "flex" : "none";
+      });
+    }
+
+    function v69pMoveScheduleDock(tab) {
+      const dock = document.querySelector(".right-schedule-dock");
+      const slot = document.getElementById("mobileScheduleMountSlot");
+      if (!dock || !slot) return;
+      if (!dock._v69pOrigParent) {
+        dock._v69pOrigParent = dock.parentNode;
+        dock._v69pOrigNext = dock.nextSibling;
+      }
+      if (tab === "schedule") {
+        if (dock.parentNode !== slot) slot.appendChild(dock);
+      } else if (dock._v69pOrigParent && dock.parentNode !== dock._v69pOrigParent) {
+        if (dock._v69pOrigNext && dock._v69pOrigNext.parentNode === dock._v69pOrigParent) {
+          dock._v69pOrigParent.insertBefore(dock, dock._v69pOrigNext);
+        } else {
+          dock._v69pOrigParent.appendChild(dock);
+        }
+      }
+    }
+
+    function v69pSwitchTab(tab) {
+      document.body.classList.remove("v69p-tab-workorder", "v69p-tab-customer", "v69p-tab-schedule");
+      document.body.classList.add("v69p-tab-" + tab);
+
+      ["workorder", "customer", "schedule"].forEach(k => {
+        const b = document.getElementById("majorTabBtn_" + k);
+        if (b) b.classList.toggle("active", k === tab);
+      });
+
+      const workEl = document.getElementById("majorPage_workorder") || document.getElementById("workspaceShell");
+      const custEl = document.getElementById("majorPage_customer");
+      const schedEl = document.getElementById("majorPage_schedule");
+
+      v69pMoveScheduleDock(tab);
+
+      if (tab === "customer") {
+        if (workEl) workEl.style.display = "none";
+        if (custEl) custEl.style.display = "block";
+        if (schedEl) schedEl.style.display = "none";
+        if (typeof syncCustomerTabView === "function") syncCustomerTabView();
+        v69pBuildHistoryButtons();
+      } else if (tab === "schedule") {
+        if (workEl) workEl.style.display = "none";
+        if (custEl) custEl.style.display = "none";
+        if (schedEl) schedEl.style.display = "block";
+        v69pRefreshSchedule();
+      } else {
+        if (custEl) custEl.style.display = "none";
+        if (schedEl) schedEl.style.display = "none";
+        if (workEl) workEl.style.display = window.innerWidth <= 768 ? "flex" : "grid";
+      }
+    }
+
+    window.switchMajorPageTab = v69pSwitchTab;
+
+    const origSwitchRight = window.switchRightPane;
+    window.switchRightPane = function (paneKey) {
+      if (origSwitchRight) origSwitchRight.apply(this, arguments);
+      v69pRefreshSchedule();
+    };
+
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest("#majorTabBtn_workorder, #majorTabBtn_customer, #majorTabBtn_schedule");
+      if (btn) {
+        e.preventDefault();
+        if (btn.id === "majorTabBtn_customer") v69pSwitchTab("customer");
+        else if (btn.id === "majorTabBtn_schedule") v69pSwitchTab("schedule");
+        else v69pSwitchTab("workorder");
+      }
+    });
+
+    const origRenderDetail = window.renderDetail;
+    window.renderDetail = function () {
+      if (origRenderDetail) origRenderDetail.apply(this, arguments);
+      v69pBuildHistoryButtons();
+    };
+
+    const origSyncCust = window.syncCustomerTabView;
+    window.syncCustomerTabView = function () {
+      if (origSyncCust) origSyncCust.apply(this, arguments);
+      v69pBuildHistoryButtons();
+    };
+
+    function v69pOrderMobileQuickAdd() {
+      const qBox = document.getElementById("quickAddBox");
+      const pBox = document.getElementById("liveWorkOrderPreview");
+      if (!qBox || !pBox || !qBox.parentNode) return;
+      if (window.innerWidth <= 768 && qBox.nextElementSibling !== pBox) {
+        pBox.parentNode.insertBefore(qBox, pBox);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      if (!document.body.classList.contains("v69p-tab-customer") && !document.body.classList.contains("v69p-tab-schedule")) {
+        v69pSwitchTab("workorder");
+      }
+      v69pOrderMobileQuickAdd();
+      v69pRefreshSchedule();
+      v69pBuildHistoryButtons();
+    });
+
+    window.addEventListener("resize", function () {
+      v69pOrderMobileQuickAdd();
+      const cur = document.body.classList.contains("v69p-tab-schedule")
+        ? "schedule"
+        : (document.body.classList.contains("v69p-tab-customer") ? "customer" : "workorder");
+      v69pSwitchTab(cur);
+    });
+  })();
+</script>
+
+</script>
