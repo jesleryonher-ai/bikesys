@@ -2154,15 +2154,18 @@
                   </select>
                 </div>
                 <div>
-                  <label style="margin-top:0;">預計交車日期</label>
-                  <input type="date" id="deliveryDate" />
+                  <label style="margin-top:0;">預計交車日期（可於右側輸入大約交期文字）</label>
+                  <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                    <input type="date" id="deliveryDate" style="width:auto !important; min-width:128px;" />
+                    <input type="text" id="deliveryDateNote" placeholder="例如：大概半年、大概12月底..." style="width:155px !important; max-width:190px !important;" />
+                  </div>
                 </div>
               </div>
 
               <div id="completeBikeSection" class="complete-bike-panel">
                 <div class="spec-row-2-order">
                   <div class="top-field-col">
-                    <span class="top-field-label">訂購成車</span>
+                    <span class="top-field-label">訂購</span>
                     <input type="text" id="orderedCompleteBike" placeholder="成車型號／顏色／尺寸..." />
                   </div>
                   <div class="top-field-col">
@@ -2405,6 +2408,13 @@
                   <span class="top-field-label">定金</span>
                   <div class="price-unit-wrap">
                     <input type="number" id="orderDepositPrice" min="0" step="1" placeholder="" oninput="updateDepositBalanceView()" />
+                    <span class="unit-tag">元</span>
+                  </div>
+                </div>
+                <div class="top-field-col">
+                  <span class="top-field-label">舊車折抵</span>
+                  <div class="price-unit-wrap">
+                    <input type="number" id="orderTradeInDiscount" min="0" step="1" placeholder="" oninput="updateDepositBalanceView()" />
                     <span class="unit-tag">元</span>
                   </div>
                 </div>
@@ -2803,6 +2813,9 @@
       const inp = document.getElementById("serviceStaff");
       if (inp) inp.value = name;
       syncStaffChipActive();
+      if (typeof renderLiveWorkOrderPreview === "function") {
+        renderLiveWorkOrderPreview();
+      }
     }
 
     function syncStaffChipActive() {
@@ -3130,16 +3143,24 @@
     function updateDepositBalanceView() {
       const totalRaw = document.getElementById("orderTotalPrice")?.value || "";
       const depositRaw = document.getElementById("orderDepositPrice")?.value || "";
-      const total = totalRaw === "" ? 0 : Math.max(0, parseInt(totalRaw, 10) || 0);
+      const tradeInRaw = document.getElementById("orderTradeInDiscount")?.value || "";
+      const rawTotal = totalRaw === "" ? 0 : Math.max(0, parseInt(totalRaw, 10) || 0);
+      const tradeInDiscount = tradeInRaw === "" ? 0 : Math.max(0, parseInt(tradeInRaw, 10) || 0);
+      const netTotalAfterTradeIn = Math.max(0, rawTotal - tradeInDiscount);
       const deposit = depositRaw === "" ? 0 : Math.max(0, parseInt(depositRaw, 10) || 0);
-      const balance = Math.max(0, total - deposit);
+      const balance = Math.max(0, netTotalAfterTradeIn - deposit);
       const bar = document.getElementById("depositSummaryBar");
       if (bar) {
+        const tradeInSpan = tradeInDiscount > 0 ? `<span>舊車折抵：-${tradeInDiscount.toLocaleString()} 元</span>` : "";
         bar.innerHTML = `
-          <span>總價：${totalRaw === "" ? "未填" : total.toLocaleString() + " 元"}</span>
+          <span>總價：${totalRaw === "" && tradeInDiscount === 0 ? "未填" : netTotalAfterTradeIn.toLocaleString() + " 元"}</span>
+          ${tradeInSpan}
           <span>定金：${depositRaw === "" ? "未填" : deposit.toLocaleString() + " 元"}</span>
           <span>剩餘尾款：${balance.toLocaleString()} 元</span>
         `;
+      }
+      if (typeof renderLiveWorkOrderPreview === "function") {
+        renderLiveWorkOrderPreview();
       }
     }
 
@@ -3149,7 +3170,7 @@
 
       if (sp.category === "complete") {
         if (sp.needOrderCompleteBike) {
-          const itemName = sp.orderedCompleteBike ? `訂購成車：${sp.orderedCompleteBike}` : "訂購成車";
+          const itemName = sp.orderedCompleteBike ? `訂購：${sp.orderedCompleteBike}` : "訂購";
           const pVal = Number(sp.orderedCompleteBikePrice || 0);
           list.push({
             name: itemName,
@@ -3271,13 +3292,18 @@
 
       const drivetrain = (document.getElementById("deliveryDrivetrainSelect")?.value || "").trim();
       const deliveryDate = document.getElementById("deliveryDate")?.value || getTodayDateStr();
+      const deliveryDateNote = (document.getElementById("deliveryDateNote")?.value || "").trim();
+      const displayDeliveryDate = deliveryDateNote || deliveryDate;
       const hasFitting = document.getElementById("hasFittingSelect")?.value || "待安排";
       const heightCm = (document.getElementById("riderHeightCm")?.value || "").trim();
       const inseamCm = (document.getElementById("riderInseamCm")?.value || "").trim();
 
       const totalNum = parseNumOrNull("orderTotalPrice");
       const depositNum = parseNumOrNull("orderDepositPrice");
-      const totalPrice = totalNum ?? 0;
+      const tradeInNum = parseNumOrNull("orderTradeInDiscount");
+      const rawTotalPrice = totalNum ?? 0;
+      const tradeInDiscount = tradeInNum ?? 0;
+      const totalPrice = Math.max(0, rawTotalPrice - tradeInDiscount);
       const depositPrice = depositNum ?? 0;
       const balancePrice = Math.max(0, totalPrice - depositPrice);
 
@@ -3322,10 +3348,14 @@
         hasBooking: bookingSectionOpen,
         drivetrain,
         deliveryDate,
+        deliveryDateNote,
+        displayDeliveryDate,
         hasFitting,
         fittingFee: hasFitting === "待安排" ? FITTING_PENDING_FEE : 0,
         heightCm,
         inseamCm,
+        rawTotalPrice,
+        tradeInDiscount,
         totalPrice,
         depositPrice,
         balancePrice,
@@ -3354,7 +3384,7 @@
       const sp = di.buildSpec;
       if (sp.category === "complete") {
         if (sp.orderedCompleteBike) {
-          lines.push(`訂購成車：${sp.orderedCompleteBike}（${Number(sp.orderedCompleteBikePrice || 0).toLocaleString()} 元）${sp.needOrderCompleteBike ? "［須訂貨］" : ""}`);
+          lines.push(`訂購：${sp.orderedCompleteBike}（${Number(sp.orderedCompleteBikePrice || 0).toLocaleString()} 元）${sp.needOrderCompleteBike ? "［須訂貨］" : ""}`);
         }
         if (di.drivetrain) lines.push(`變速系統：${di.drivetrain}`);
       } else {
@@ -3399,8 +3429,8 @@
         const sizeExtra = [di.heightCm ? `身高 ${di.heightCm} cm` : "", di.inseamCm ? `跨高 ${di.inseamCm} cm` : ""].filter(Boolean).join("、");
         lines.push(`Fitting：${di.hasFitting}${fitExtra}${sizeExtra ? `｜${sizeExtra}` : ""}`);
       }
-      if (di.deliveryDate) {
-        lines.push(`預計交車：${di.deliveryDate}`);
+      if (di.deliveryDateNote || di.deliveryDate) {
+        lines.push(`預計交車：${di.deliveryDateNote || di.deliveryDate}`);
       }
       return lines;
     }
@@ -3420,7 +3450,7 @@
       const specRows = [];
       if (sp.category === "complete") {
         specRows.push({
-          item: "訂購成車",
+          item: "訂購",
           detail: `${orderedBikeDisplay}${sp.needOrderCompleteBike ? " [須訂貨]" : ""}`,
           amt: `${sp.orderedCompleteBikePrice.toLocaleString()} 元`
         });
@@ -3521,7 +3551,7 @@
         <body>
           <div class="hdr">
             <div class="hdr-title">購車／組車訂車單</div>
-            <div class="hdr-sub">開單時間：${escapeHtml(new Date().toLocaleString("zh-TW", { hour12: false }))}｜實作／服務：${escapeHtml(staff)}</div>
+            <div class="hdr-sub">開單時間：${escapeHtml(new Date().toLocaleString("zh-TW", { hour12: false }))}｜創單人：${escapeHtml(staff)}</div>
           </div>
 
           <div class="meta">
@@ -3531,7 +3561,7 @@
             </div>
             <div class="meta-row">
               <span><strong>訂購車款：</strong>${escapeHtml(orderedBikeDisplay)}</span>
-              <span><strong>交車日：</strong>${escapeHtml(info.deliveryDate)}</span>
+              <span><strong>交車日：</strong>${escapeHtml(info.displayDeliveryDate || info.deliveryDate)}</span>
             </div>
             <div class="meta-row">
               <span><strong>分類：</strong>${escapeHtml(sp.categoryLabel)}</span>
@@ -3565,6 +3595,15 @@
           </table>
 
           <div class="money-box">
+            ${info.tradeInDiscount > 0 ? `
+            <div class="money-row">
+              <span>車輛原總價</span>
+              <span>${(info.rawTotalPrice || (info.totalPrice + info.tradeInDiscount)).toLocaleString()} 元</span>
+            </div>
+            <div class="money-row">
+              <span>舊車折抵</span>
+              <span>-${info.tradeInDiscount.toLocaleString()} 元</span>
+            </div>` : ""}
             <div class="money-row money-total">
               <span>訂車總價</span>
               <span>${info.totalPrice.toLocaleString()} 元</span>
@@ -4363,7 +4402,7 @@
         document.getElementById("tempItemsContainer").style.display = "none";
         document.getElementById("attachedCustomContainer").style.display = "none";
         document.getElementById("quickAddBox").style.display = "none";
-        document.getElementById("attachedCustomAddBox").style.display = "none";
+        if (document.getElementById("attachedCustomAddBox")) document.getElementById("attachedCustomAddBox").style.display = "none";
         document.getElementById("totalBox").style.display = "none";
         submitBtn.textContent = isEditing ? "儲存修改" : "儲存客戶與車輛檔案";
         submitBtn.className = "btn btn-teal";
@@ -4388,7 +4427,7 @@
         document.getElementById("tempItemsContainer").style.display = "none";
         document.getElementById("attachedCustomContainer").style.display = "none";
         document.getElementById("quickAddBox").style.display = "none";
-        document.getElementById("attachedCustomAddBox").style.display = "none";
+        if (document.getElementById("attachedCustomAddBox")) document.getElementById("attachedCustomAddBox").style.display = "none";
         document.getElementById("totalBox").style.display = "flex";
         document.getElementById("totalBoxLabel").textContent = "本次客定總金額";
         submitBtn.textContent = isEditing ? "儲存修改（客定單）" : "建立客定單（加入客定排程）";
@@ -4414,7 +4453,7 @@
         document.getElementById("serviceSectionsWrapper").style.display = "block";
         document.getElementById("customOrderBuilder").style.display = "none";
         document.getElementById("quickAddBox").style.display = "block";
-        document.getElementById("attachedCustomAddBox").style.display = "block";
+        if (document.getElementById("attachedCustomAddBox")) document.getElementById("attachedCustomAddBox").style.display = "block";
         document.getElementById("totalBox").style.display = "flex";
         document.getElementById("totalBoxLabel").textContent = "本次工單專案、維修與耗材總金額";
         submitBtn.textContent = isEditing ? "儲存修改（工單紀錄）" : "建立工單（加入未完成的工單）";
@@ -4426,6 +4465,9 @@
         renderAttachedCustomItems();
       }
       updateTotal();
+      if (typeof renderLiveWorkOrderPreview === "function") {
+        renderLiveWorkOrderPreview();
+      }
     }
 
     function resetDeliveryFields() {
@@ -4439,6 +4481,7 @@
       document.getElementById("bookingExtraNeedOrder").checked = false;
 
       document.getElementById("deliveryDate").value = getTodayDateStr();
+      if (document.getElementById("deliveryDateNote")) document.getElementById("deliveryDateNote").value = "";
       document.getElementById("deliveryDrivetrainSelect").value = "";
       document.getElementById("orderedCompleteBike").value = "";
       document.getElementById("orderedCompleteBikePrice").value = "";
@@ -4474,6 +4517,7 @@
       document.getElementById("riderInseamCm").value = "";
       document.getElementById("orderTotalPrice").value = String(FITTING_PENDING_FEE);
       document.getElementById("orderDepositPrice").value = "";
+      if (document.getElementById("orderTradeInDiscount")) document.getElementById("orderTradeInDiscount").value = "";
       updateDepositBalanceView();
     }
 
@@ -4505,12 +4549,16 @@
         const di = visit.deliveryInfo;
         toggleBookingSection(!!di.hasBooking || !!visit.isBookingOrder);
         document.getElementById("deliveryDate").value = di.deliveryDate || getTodayDateStr();
+        if (document.getElementById("deliveryDateNote")) document.getElementById("deliveryDateNote").value = di.deliveryDateNote || "";
         document.getElementById("deliveryDrivetrainSelect").value = di.drivetrain || "";
         document.getElementById("hasFittingSelect").value = di.hasFitting || "待安排";
         prevFittingWasPending = (di.hasFitting || "待安排") === "待安排";
         document.getElementById("riderHeightCm").value = di.heightCm || "";
         document.getElementById("riderInseamCm").value = di.inseamCm || "";
         document.getElementById("orderDepositPrice").value = di.depositPrice ? String(di.depositPrice) : "";
+        if (document.getElementById("orderTradeInDiscount")) {
+          document.getElementById("orderTradeInDiscount").value = di.tradeInDiscount ? String(di.tradeInDiscount) : "";
+        }
 
         const savedExtras = Array.isArray(di.bookingExtraItems)
           ? di.bookingExtraItems
@@ -4551,11 +4599,12 @@
           document.getElementById("needOrderTire").checked = !!di.buildSpec.needOrderTire;
         }
         recalcOrderTotalFromSpec();
-        if (di.totalPrice && Number(di.totalPrice) !== Number(document.getElementById("orderTotalPrice").value || 0)) {
-          manualOrderTotalOverride = Number(di.totalPrice);
-          document.getElementById("orderTotalPrice").value = String(di.totalPrice);
-          updateDepositBalanceView();
+        const restoreTotal = di.rawTotalPrice != null ? Number(di.rawTotalPrice) : Number(di.totalPrice || 0);
+        if (restoreTotal && restoreTotal !== Number(document.getElementById("orderTotalPrice").value || 0)) {
+          manualOrderTotalOverride = restoreTotal;
+          document.getElementById("orderTotalPrice").value = String(restoreTotal);
         }
+        updateDepositBalanceView();
       }
 
       const statusRow = document.getElementById("editStatusRow");
@@ -4830,19 +4879,27 @@
       });
     }
 
-    async function saveStorage() {
+    window.__hasPendingLocalSync = false;
+    window.__lastLocalActionTs = 0;
+
+    async function saveStorage(options = {}) {
+      const { pushCloud = true, actionTs = Date.now() } = options;
       const payload = { customers, services, repairs, consumables, cycleRules, lastBackupAt };
       try {
         if (!dbInstance) await withTimeout(openCareDB(), 3500, "開啟 IndexedDB ");
         await withTimeout(writeStateToIDB(payload), 3500, "寫入 IndexedDB ");
         updateStorageBadge();
         updateBackupBadge();
-        if (typeof window.notifyCloudDataChanged === "function") {
-          window.notifyCloudDataChanged();
-        }
       } catch (err) {
-        console.error("IndexedDB 儲存失敗：", err);
-        alert("儲存到 IndexedDB 時發生錯誤：" + (err && err.message ? err.message : "請檢查瀏覽器權限"));
+        console.warn("IndexedDB 本機快取寫入警告：", err);
+      }
+
+      if (pushCloud) {
+        window.__hasPendingLocalSync = true;
+        window.__lastLocalActionTs = Math.max(window.__lastLocalActionTs || 0, actionTs);
+        if (typeof window.notifyCloudDataChanged === "function") {
+          await window.notifyCloudDataChanged(window.__lastLocalActionTs);
+        }
       }
     }
 
@@ -5576,18 +5633,26 @@
           statusPillHtml = `<span class="part-status-pill part-waiting">📣 已通知（已過 ${daysNotified} 天・通知日：${escapeHtml(notifiedDateLabel)}）</span>`;
         }
 
+        const isBuilding = !!visit.buildingStarted;
+        const doerName = (visit.doerStaff && visit.doerStaff.trim()) ? visit.doerStaff.trim() : "";
+        const buildingBadgeHtml = isBuilding
+          ? `<span class="part-status-pill" style="background:#dbeafe; color:#1d4ed8; border:1px solid #93c5fd;">🔧 組車中${doerName ? `（實作：${escapeHtml(doerName)}）` : ""}</span>`
+          : "";
+        const deliveryLabelText = (di.displayDeliveryDate || di.deliveryDateNote || di.deliveryDate || "").trim();
+
         const bodyHtml = `
           <div class="wip-top-row">
             <div>
               <span class="wip-customer-link" onclick="selectCustomer('${customerId}')">${escapeHtml(customerName)}</span>
               <span style="font-size:12px; color:#6b7280; margin-left:4px;">${escapeHtml(customerPhone)}</span>
             </div>
-            <span class="${dueInfo.cls}">${escapeHtml(dueInfo.text)}</span>
+            <span class="${dueInfo.cls}">${escapeHtml(deliveryLabelText ? `交期：${deliveryLabelText}` : dueInfo.text)}</span>
           </div>
+          ${buildingBadgeHtml}
           ${missingBadgeHtml}
           ${statusPillHtml}
           <div class="wip-sub">
-            <strong>實作／服務：</strong>${escapeHtml(staffName)}｜<strong>訂車：</strong>${escapeHtml(bikeName)}<br/>
+            <strong>創單：</strong>${escapeHtml(staffName)}${doerName ? `｜<strong>實作：</strong>${escapeHtml(doerName)}` : ""}｜<strong>訂車：</strong>${escapeHtml(bikeName)}<br/>
             <strong>總價：</strong>${totalAmt.toLocaleString()} 元
           </div>
           <div class="wip-sub" style="color:#0f766e; font-weight:600;">
@@ -5604,9 +5669,26 @@
           ${visit.note ? `<div class="wip-sub" style="color:#374151;">備註：${escapeHtml(visit.note)}</div>` : ""}
         `;
 
+        const staffChoices = ["小陳", "Ted", "至顗", "小謝", "Teu", "耳根"];
+        const bkDoerSelectHtml = `
+          <select title="選擇哪一位技師實作組車" onchange="setBookingDoerStaff('${escapeJs(customerId)}', '${escapeJs(visit.id)}', this.value)"
+            style="width:auto; min-width:96px; padding:5px 7px; font-size:12px; font-weight:700; border-radius:8px; border:1px solid #cbd5e1; background:#fff;">
+            <option value="">誰要實作▼</option>
+            ${staffChoices.map(sc => `<option value="${escapeAttr(sc)}" ${doerName === sc ? "selected" : ""}>${escapeHtml(sc)}</option>`).join("")}
+          </select>
+        `;
+
         return `
           <div class="wip-item-card ${cardExtraClass}">
             ${renderCardBodyWithReadMore("booking_" + visit.id, bodyHtml, customerId, visit.id)}
+            <div class="pending-action-row" style="display:flex; gap:6px; align-items:center; padding-top:4px;">
+              <button type="button" class="start-work-btn"
+                style="flex:1 1 auto; ${isBuilding ? "background:#2563eb !important; color:#fff !important;" : ""}"
+                onclick="toggleBookingStartBuild('${escapeJs(customerId)}', '${escapeJs(visit.id)}')">
+                ${isBuilding ? "🔧 組車中（點此取消）" : "🔧 開始組車"}
+              </button>
+              ${bkDoerSelectHtml}
+            </div>
             <div class="wip-status-bar">
               <button type="button"
                 class="status-choice-btn ${status === "undone" ? "active-undone-booking" : ""}"
@@ -6215,7 +6297,7 @@
         const bookingItems = [];
         if (sp.category === "complete") {
           bookingItems.push({
-            name: sp.orderedCompleteBike ? `訂購成車：${sp.orderedCompleteBike}` : "訂購成車",
+            name: sp.orderedCompleteBike ? `訂購：${sp.orderedCompleteBike}` : "訂購",
             price: sp.orderedCompleteBikePrice,
             qty: 1,
             subtotal: sp.orderedCompleteBikePrice,
@@ -7232,13 +7314,13 @@
         }
         updateStorageBadge();
         updateBackupBadge();
-        if (typeof window.notifyCloudDataChanged === "function") {
-          window.notifyCloudDataChanged();
-        }
+        // 【雲端為主】啟動時絕不主動將本機舊快取推上雲端，等待 Firestore 雲端最新資料覆蓋本機
       } catch (err) {
         console.error("IndexedDB 初始化異常：", err);
-        badge.classList.add("warn");
-        badge.textContent = "IndexedDB 無法連線（目前暫存於記憶體）";
+        if (badge) {
+          badge.classList.add("warn");
+          badge.textContent = "IndexedDB 無法連線（目前暫存於記憶體）";
+        }
         updateBackupBadge();
       }
 
@@ -7262,6 +7344,7 @@
     window.getLastBackupAtState = () => lastBackupAt;
 
     window.applyCloudDataToApp = async function (data) {
+      if (!data || typeof data !== "object") return;
       if (Array.isArray(data.customers)) customers = data.customers;
       if (Array.isArray(data.services)) services = data.services;
       if (Array.isArray(data.repairs)) repairs = data.repairs;
@@ -7335,9 +7418,8 @@
     const cloudDocRef = doc(db, CLOUD_COLLECTION, CLOUD_DOC_ID);
 
     let isApplyingRemoteSnapshot = false;
-    let lastLocalMutationTs = 0;
+    let isCloudReady = false;
     let lastCloudUpdatedTs = 0;
-    let syncTimer = null;
 
     function setCloudBadge(mode, text) {
       const el = document.getElementById("cloudStatusBadge");
@@ -7348,6 +7430,7 @@
     }
 
     function buildSnapshotPayload(mutatedTs) {
+      const ts = mutatedTs || Date.now();
       return {
         customers: window.getCustomersState(),
         services: window.getServicesState(),
@@ -7355,68 +7438,88 @@
         consumables: window.getConsumablesState(),
         cycleRules: window.getCycleRulesState(),
         lastBackupAt: window.getLastBackupAtState(),
-        updatedAtMs: mutatedTs || Date.now(),
-        updatedAtIso: new Date(mutatedTs || Date.now()).toISOString()
+        updatedAtMs: ts,
+        updatedAtIso: new Date(ts).toISOString()
       };
     }
 
-    async function pushToFirestore(mutatedTs) {
+    // 雲端為主：直接立即寫入 Firestore（不延遲 300ms，避免手機切畫面中斷）
+    async function pushToFirestore(mutatedTs, forceOverwrite = false) {
       const btn = document.getElementById("manualSyncBtn");
+      const targetTs = mutatedTs || window.__lastLocalActionTs || Date.now();
       try {
         if (btn) btn.disabled = true;
-        setCloudBadge("syncing", "Firestore 同步中...");
-        const payload = buildSnapshotPayload(mutatedTs || lastLocalMutationTs || Date.now());
+        setCloudBadge("syncing", "正在儲存至雲端...");
+
+        // 寫入前先確認雲端版本，避免在剛開機尚未對齊雲端前用舊資料反蓋雲端
+        if (!isCloudReady && !forceOverwrite) {
+          const preSnap = await getDoc(cloudDocRef);
+          if (preSnap.exists()) {
+            const preData = preSnap.data() || {};
+            const preRemoteTs = Number(preData.updatedAtMs) || 0;
+            if (preRemoteTs > targetTs) {
+              isApplyingRemoteSnapshot = true;
+              lastCloudUpdatedTs = preRemoteTs;
+              await window.applyCloudDataToApp(preData);
+              isApplyingRemoteSnapshot = false;
+              isCloudReady = true;
+              window.__hasPendingLocalSync = false;
+              setCloudBadge("synced", "已同步雲端最新版");
+              return;
+            }
+          }
+          isCloudReady = true;
+        }
+
+        const payload = buildSnapshotPayload(targetTs);
         await setDoc(cloudDocRef, payload, { merge: false });
         lastCloudUpdatedTs = Math.max(lastCloudUpdatedTs, payload.updatedAtMs);
+        window.__hasPendingLocalSync = false;
+
         const timeShort = new Date().toLocaleTimeString("zh-TW", { hour12: false });
-        setCloudBadge("synced", `Firestore 已同步（${timeShort}）`);
+        setCloudBadge("synced", `雲端已同步（${timeShort}）`);
       } catch (err) {
         console.error("Firestore 寫入失敗：", err);
-        setCloudBadge("error", "Firestore 同步失敗（已存本機，可按立即同步）");
+        setCloudBadge("error", "雲端寫入失敗（已暫存本機，請按立即同步）");
       } finally {
         if (btn) btn.disabled = false;
       }
     }
 
-    function scheduleCloudSync(mutatedTs) {
-      lastLocalMutationTs = mutatedTs || Date.now();
-      setCloudBadge("pending", "待同步至 Firestore...");
-      if (syncTimer) clearTimeout(syncTimer);
-      syncTimer = setTimeout(() => {
-        pushToFirestore(lastLocalMutationTs);
-      }, 300);
-    }
-
-    async function pullAndSyncCloud(forcePushIfLocalNewer = false) {
+    // 雲端為主初始化：開機 / 重整時永遠以 Firestore 最新資料覆蓋本機
+    async function pullCloudFirstOnStartup() {
       const btn = document.getElementById("manualSyncBtn");
       try {
         if (btn) btn.disabled = true;
-        setCloudBadge("syncing", "正在讀取 Firestore...");
+        setCloudBadge("syncing", "正在從雲端同步最新資料...");
         const snap = await getDoc(cloudDocRef);
+
         if (snap.exists()) {
           const data = snap.data() || {};
           const remoteTs = Number(data.updatedAtMs) || 0;
-          const localHasData = Array.isArray(window.getCustomersState()) && window.getCustomersState().length > 0;
+          isApplyingRemoteSnapshot = true;
+          window.__hasPendingLocalSync = false;
+          lastCloudUpdatedTs = Math.max(lastCloudUpdatedTs, remoteTs);
+          await window.applyCloudDataToApp(data);
+          isApplyingRemoteSnapshot = false;
+          isCloudReady = true;
 
-          if (remoteTs > lastLocalMutationTs || (!localHasData && remoteTs > 0)) {
-            isApplyingRemoteSnapshot = true;
-            lastCloudUpdatedTs = remoteTs;
-            await window.applyCloudDataToApp(data);
-            isApplyingRemoteSnapshot = false;
-            const timeShort = new Date().toLocaleTimeString("zh-TW", { hour12: false });
-            setCloudBadge("synced", `Firestore 已同步（${timeShort}）`);
-            return;
-          }
+          const timeShort = new Date().toLocaleTimeString("zh-TW", { hour12: false });
+          setCloudBadge("synced", `已同步雲端最新版（${timeShort}）`);
+          return;
         }
 
-        if (forcePushIfLocalNewer || (Array.isArray(window.getCustomersState()) && window.getCustomersState().length > 0)) {
-          await pushToFirestore(lastLocalMutationTs || Date.now());
+        // 僅在雲端完全沒有文件、且本機已有資料時，才做首次初始化上傳
+        isCloudReady = true;
+        const localCust = window.getCustomersState();
+        if (Array.isArray(localCust) && localCust.length > 0) {
+          await pushToFirestore(Date.now(), true);
         } else {
-          setCloudBadge("synced", "Firestore 已連線（雲端尚無資料）");
+          setCloudBadge("synced", "雲端已連線（雲端尚無資料）");
         }
       } catch (err) {
-        console.error("Firestore 讀取失敗：", err);
-        setCloudBadge("error", "Firestore 連線失敗（使用本機資料）");
+        console.error("啟動讀取 Firestore 失敗：", err);
+        setCloudBadge("error", "無法連線雲端（目前顯示本機快取）");
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -7429,13 +7532,20 @@
           if (!snap.exists() || isApplyingRemoteSnapshot) return;
           const data = snap.data() || {};
           const remoteTs = Number(data.updatedAtMs) || 0;
-          if (remoteTs > 0 && remoteTs > lastCloudUpdatedTs && remoteTs > lastLocalMutationTs) {
+
+          if (remoteTs > 0 && remoteTs > lastCloudUpdatedTs) {
+            if (window.__hasPendingLocalSync && (window.__lastLocalActionTs || 0) > remoteTs) {
+              return;
+            }
             isApplyingRemoteSnapshot = true;
+            window.__hasPendingLocalSync = false;
             lastCloudUpdatedTs = remoteTs;
             await window.applyCloudDataToApp(data);
             isApplyingRemoteSnapshot = false;
+            isCloudReady = true;
+
             const timeShort = new Date().toLocaleTimeString("zh-TW", { hour12: false });
-            setCloudBadge("synced", `Firestore 即時更新（${timeShort}）`);
+            setCloudBadge("synced", `雲端即時更新（${timeShort}）`);
           }
         },
         (err) => {
@@ -7444,20 +7554,31 @@
       );
     }
 
-    window.notifyCloudDataChanged = function () {
+    window.notifyCloudDataChanged = async function (mutatedTs) {
       if (isApplyingRemoteSnapshot) return;
-      scheduleCloudSync(Date.now());
+      await pushToFirestore(mutatedTs || Date.now(), false);
     };
 
+    // 手動按「立即同步」時：如果本機有尚未送出的變更就推送，否則以雲端最新版刷新本機
     window.manualSyncCloud = async function () {
-      await pullAndSyncCloud(true);
+      if (window.__hasPendingLocalSync) {
+        await pushToFirestore(window.__lastLocalActionTs || Date.now(), true);
+      } else {
+        await pullCloudFirstOnStartup();
+      }
     };
 
-    window.addEventListener("load", () => {
-      setTimeout(() => {
-        pullAndSyncCloud(false);
+    // 手機切回前台或切換分頁回來時，自動向雲端拉取最新版
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !window.__hasPendingLocalSync) {
+        pullCloudFirstOnStartup();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      pullCloudFirstOnStartup().then(() => {
         startRealtimeListener();
-      }, 250);
+      });
     });
   </script>
 
@@ -8680,6 +8801,108 @@
     const note = (document.getElementById("note")?.value || "").trim();
     const staff = (document.getElementById("serviceStaff")?.value || "").trim();
     const isCustom = entryMode === "custom";
+    const isCustomerBooking = entryMode === "customer";
+
+    if (isCustomerBooking && typeof collectDeliveryInfo === "function") {
+      const info = collectDeliveryInfo();
+      const sp = info.buildSpec || {};
+      const orderedBike = (typeof getOrderedBikeFromDeliveryInfo === "function" ? getOrderedBikeFromDeliveryInfo(info) : "") || bikeModel;
+      const bkRows = [];
+
+      if (sp.category === "complete") {
+        if (sp.orderedCompleteBike || sp.orderedCompleteBikePrice > 0) {
+          bkRows.push({
+            name: `${sp.needOrderCompleteBike ? "📦 " : ""}訂購：${sp.orderedCompleteBike || "未填"}`,
+            qtyText: "1",
+            subtotal: Number(sp.orderedCompleteBikePrice) || 0
+          });
+        }
+      } else {
+        if (sp.frame || sp.framePrice > 0) bkRows.push({ name: `${sp.needOrderFrame ? "📦 " : ""}車架：${sp.frame || "未填"}`, qtyText: "1", subtotal: Number(sp.framePrice) || 0 });
+        if (sp.groupset || sp.groupsetPrice > 0) bkRows.push({ name: `${sp.needOrderGroupset ? "📦 " : ""}變速：${sp.groupset || "未填"}`, qtyText: "1", subtotal: Number(sp.groupsetPrice) || 0 });
+        if (sp.handlebarName || sp.handlebarPrice > 0) bkRows.push({ name: `${sp.needOrderHandlebar ? "📦 " : ""}把手：${sp.handlebarName || "未填"}`, qtyText: "1", subtotal: Number(sp.handlebarPrice) || 0 });
+        if (sp.saddleBrand || sp.saddlePrice > 0) bkRows.push({ name: `${sp.needOrderSaddle ? "📦 " : ""}坐墊：${sp.saddleBrand || "未填"}`, qtyText: "1", subtotal: Number(sp.saddlePrice) || 0 });
+        if (sp.wheelset || sp.wheelsetPrice > 0) bkRows.push({ name: `${sp.needOrderWheelset ? "📦 " : ""}輪組：${sp.wheelset || "未填"}`, qtyText: "1", subtotal: Number(sp.wheelsetPrice) || 0 });
+        if (sp.tire || sp.tirePairPrice > 0) bkRows.push({ name: `${sp.needOrderTire ? "📦 " : ""}外胎(×2)：${sp.tire || "未填"}`, qtyText: "2", subtotal: Number(sp.tirePairPrice) || 0 });
+      }
+
+      if (Array.isArray(info.bookingExtraItems)) {
+        info.bookingExtraItems.forEach(p => {
+          const uP = Number(p.price) || 0;
+          const qV = Math.max(1, Number(p.qty) || 1);
+          bkRows.push({
+            name: `${p.needOrder ? "📦 " : ""}${p.name}`,
+            qtyText: `${uP.toLocaleString()}×${qV}`,
+            subtotal: uP * qV
+          });
+        });
+      }
+
+      if (info.hasFitting === "待安排") {
+        bkRows.push({ name: "初步 Fitting（待安排）", qtyText: "1", subtotal: FITTING_PENDING_FEE });
+      }
+
+      const bkRowsHtml = bkRows.length > 0
+        ? bkRows.map(r => `
+            <tr>
+              <td style="font-weight:600; word-break:break-word;">${escapeHtml(r.name)}</td>
+              <td style="text-align:right; white-space:nowrap;">${escapeHtml(r.qtyText)}</td>
+              <td style="text-align:right; font-weight:700; white-space:nowrap;">${r.subtotal.toLocaleString()}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="3" style="text-align:center; color:#64748b; padding:10px 0;">尚未填寫訂車或建檔明細</td></tr>`;
+
+      const fitSizes = [
+        info.hasFitting ? `Fitting：${info.hasFitting}` : "",
+        info.heightCm ? `身高 ${info.heightCm}cm` : "",
+        info.inseamCm ? `跨高 ${info.inseamCm}cm` : ""
+      ].filter(Boolean).join("｜");
+
+      box.innerHTML = `
+        <div class="receipt-paper-hdr">
+          <div class="receipt-paper-title">訂車單預覽</div>
+          <div class="receipt-paper-sub">創單人：${escapeHtml(staff || "未指定")}</div>
+        </div>
+        <div class="receipt-meta-grid">
+          <span><strong>客戶：</strong>${escapeHtml(name)}</span>
+          <span><strong>電話：</strong>${escapeHtml(phone)}</span>
+          <span><strong>車款：</strong>${escapeHtml(orderedBike)}</span>
+          <span><strong>交車日：</strong>${escapeHtml(info.displayDeliveryDate || info.deliveryDate || "未指定")}</span>
+        </div>
+        ${fitSizes ? `<div style="font-size:11px; color:#0f766e; font-weight:700; margin-bottom:6px;">${escapeHtml(fitSizes)}</div>` : ""}
+        <table class="receipt-table">
+          <thead>
+            <tr>
+              <th>項目</th>
+              <th style="text-align:right;">規格/量</th>
+              <th style="text-align:right;">小計</th>
+            </tr>
+          </thead>
+          <tbody>${bkRowsHtml}</tbody>
+        </table>
+        <div style="margin-top:8px; padding-top:6px; border-top:1.5px solid #0f172a; font-size:12px; display:flex; flex-direction:column; gap:3px;">
+          ${info.tradeInDiscount > 0 ? `
+            <div style="display:flex; justify-content:space-between; color:#475569;">
+              <span>原總價：</span><span>${(info.rawTotalPrice || 0).toLocaleString()} 元</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; color:#b45309; font-weight:700;">
+              <span>舊車折抵：</span><span>-${info.tradeInDiscount.toLocaleString()} 元</span>
+            </div>
+          ` : ""}
+          <div style="display:flex; justify-content:space-between; font-weight:800; color:#0f172a;">
+            <span>折後總價：</span><span>${info.totalPrice.toLocaleString()} 元</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; color:#0f766e; font-weight:700;">
+            <span>已付定金：</span><span>${info.depositPrice.toLocaleString()} 元</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:900; color:#1d4ed8; border-top:1px dashed #94a3b8; padding-top:3px;">
+            <span>剩餘尾款：</span><span>${info.balancePrice.toLocaleString()} 元</span>
+          </div>
+        </div>
+        ${note ? `<div class="receipt-note-box"><strong>備註：</strong>${escapeHtml(note)}</div>` : ""}
+      `;
+      return;
+    }
 
     const mainItems = isCustom ? getSelectedItems() : getSelectedServiceItems();
     const attached = !isCustom ? attachedCustomItems : [];
@@ -8714,11 +8937,11 @@
             </tr>
           `;
         }).join("")
-      : `<tr><td colspan="3" style="text-align:center; color:#64748b; padding:10px 0;">尚未選擇任何工項或耗材</td></tr>`;
+      : `<tr><td colspan="3" style="text-align:center; color:#64748b; padding:10px 0;">${isCustom ? "尚未加入任何客定項目" : "尚未選擇任何工項或耗材"}</td></tr>`;
 
     box.innerHTML = `
       <div class="receipt-paper-hdr">
-        <div class="receipt-paper-title">${isCustom ? "客定訂單明細預覽" : "維修保養工單預覽"}</div>
+        <div class="receipt-paper-title">${isCustom ? "客訂單預覽" : "維修保養工單預覽"}</div>
         <div class="receipt-paper-sub">創單人：${escapeHtml(staff || "未指定")}｜實作人：${escapeHtml(staff || "未指定")}</div>
       </div>
       <div class="receipt-meta-grid">
@@ -8753,9 +8976,30 @@
       staffInp.value = "";
       syncStaffChipActive();
     }
-    ["name", "phone", "bikeModel", "note"].forEach(id => {
+    [
+      "name", "phone", "bikeModel", "note",
+      "orderedCompleteBike", "orderedCompleteBikePrice",
+      "specFrame", "specFramePrice", "specGroupsetPrice",
+      "specHandlebarName", "specHandlebarPrice",
+      "specSaddleBrand", "specSaddlePrice",
+      "specWheelset", "specWheelsetPrice",
+      "specTire", "specTirePrice",
+      "riderHeightCm", "riderInseamCm", "deliveryDate", "deliveryDateNote",
+      "orderTotalPrice", "orderDepositPrice", "orderTradeInDiscount"
+    ].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener("input", renderLiveWorkOrderPreview);
+      if (el) {
+        el.addEventListener("input", renderLiveWorkOrderPreview);
+        el.addEventListener("change", renderLiveWorkOrderPreview);
+      }
+    });
+    [
+      "needOrderCompleteBike", "needOrderFrame", "needOrderGroupset",
+      "needOrderHandlebar", "needOrderSaddle", "needOrderWheelset", "needOrderTire",
+      "hasFittingSelect", "deliveryDrivetrainSelect", "specGroupsetSelect"
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", renderLiveWorkOrderPreview);
     });
     renderLiveWorkOrderPreview();
   });
@@ -9256,6 +9500,37 @@
     }
   }
 
+  async function toggleBookingStartBuild(customerId, visitId) {
+    const cust = (customers || []).find(c => c.id === customerId);
+    if (!cust) return;
+    const visit = (cust.visits || []).find(v => v.id === visitId);
+    if (!visit) return;
+    visit.buildingStarted = !visit.buildingStarted;
+    if (typeof saveStorage === "function") {
+      await saveStorage();
+    }
+    if (typeof renderBookingOrders === "function") {
+      renderBookingOrders();
+    }
+  }
+
+  async function setBookingDoerStaff(customerId, visitId, doerName) {
+    const cust = (customers || []).find(c => c.id === customerId);
+    if (!cust) return;
+    const visit = (cust.visits || []).find(v => v.id === visitId);
+    if (!visit) return;
+    visit.doerStaff = doerName || "";
+    if (doerName && !visit.buildingStarted) {
+      visit.buildingStarted = true;
+    }
+    if (typeof saveStorage === "function") {
+      await saveStorage();
+    }
+    if (typeof renderBookingOrders === "function") {
+      renderBookingOrders();
+    }
+  }
+
 
   function pickBookingCategoryAndExpand(cat) {
     setOrderCategory(cat);
@@ -9280,7 +9555,7 @@
       });
     };
   })();
-
+</script>
 <script>
   (function () {
     function v69pFormatDate(raw) {
@@ -9488,5 +9763,5 @@
     });
   })();
 </script>
-
-</script>
+</body>
+</html>
