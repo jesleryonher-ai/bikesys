@@ -4124,6 +4124,7 @@
             <button type="button" onclick="window.print()">🖨️ 立即列印</button>
             <button type="button" onclick="window.close()">關閉</button>
           </div>
+
 </body>
         </html>
       `);
@@ -16115,6 +16116,82 @@ ${tagLine}` : tagLine;
     border-color: #60a5fa;
   }
 </style>
+<style id="v71-customer-header-actions-style">
+  .v71-cust-action-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .v71-edit-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid #f59e0b;
+    background: #fffbeb;
+    color: #b45309;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .v71-edit-profile-btn:hover {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #92400e;
+  }
+  #v71EditCustomerModalBackdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #v71EditCustomerModalBackdrop.open {
+    display: flex;
+  }
+  #v71EditCustomerModalCard {
+    width: 100%;
+    max-width: 400px;
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1.5px solid #cbd5e1;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
+    padding: 18px 20px;
+    color: #0f172a;
+  }
+</style>
+
+<div id="v71EditCustomerModalBackdrop" onclick="if(event.target===this) window.v71CloseEditCustomerModal()">
+  <div id="v71EditCustomerModalCard">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+      <strong style="font-size:16px; color:#0f172a;">✏️ 編輯客戶檔案</strong>
+      <button type="button" onclick="window.v71CloseEditCustomerModal()" style="border:none; background:#f1f5f9; color:#334155; border-radius:7px; padding:4px 9px; font-weight:800; cursor:pointer;">✕</button>
+    </div>
+    <input type="hidden" id="v71EditCustId" value="" />
+    <div style="margin-bottom:10px;">
+      <label style="display:block; font-size:12.5px; font-weight:800; color:#334155; margin-bottom:4px;">客戶名稱 *</label>
+      <input type="text" id="v71EditCustName" placeholder="請輸入客戶名稱..." style="width:100%; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:14px; font-weight:700;" />
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="display:block; font-size:12.5px; font-weight:800; color:#334155; margin-bottom:4px;">聯絡電話</label>
+      <input type="tel" id="v71EditCustPhone" placeholder="請輸入電話（選填）..." style="width:100%; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:14px;" />
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; border-top:1px solid #e2e8f0; padding-top:12px;">
+      <button type="button" onclick="window.v71CloseEditCustomerModal()" style="padding:7px 14px; border-radius:8px; border:none; background:#e2e8f0; color:#0f172a; font-size:13px; font-weight:700; cursor:pointer;">取消</button>
+      <button type="button" onclick="window.v71SaveEditedCustomer()" style="padding:7px 16px; border-radius:8px; border:none; background:#2563eb; color:#ffffff; font-size:13px; font-weight:800; cursor:pointer;">儲存修改</button>
+    </div>
+  </div>
+</div>
+
 <script id="v65-customer-tab-fitting-button-beside-name">
 (function () {
   if (window.__v65CustomerTabFittingBtnInstalled) return;
@@ -16151,6 +16228,88 @@ ${tagLine}` : tagLine;
     }
   };
 
+  window.v71OpenEditCustomerModal = function (ev, customerId) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+    }
+    const list = getCustomersRef();
+    const cid = customerId || getActiveCustomerIdForTab();
+    const cust = cid ? list.find(c => c.id === cid) : null;
+    if (!cust) {
+      alert("找不到此客戶資料！");
+      return;
+    }
+    const idInp = document.getElementById("v71EditCustId");
+    const nameInp = document.getElementById("v71EditCustName");
+    const phoneInp = document.getElementById("v71EditCustPhone");
+    const backdrop = document.getElementById("v71EditCustomerModalBackdrop");
+    if (idInp) idInp.value = cust.id;
+    if (nameInp) nameInp.value = cust.name || "";
+    if (phoneInp) phoneInp.value = cust.phone || "";
+    if (backdrop) backdrop.classList.add("open");
+    if (nameInp) {
+      setTimeout(() => { nameInp.focus(); nameInp.select(); }, 40);
+    }
+  };
+
+  window.v71CloseEditCustomerModal = function () {
+    const backdrop = document.getElementById("v71EditCustomerModalBackdrop");
+    if (backdrop) backdrop.classList.remove("open");
+  };
+
+  window.v71SaveEditedCustomer = async function () {
+    const cid = (document.getElementById("v71EditCustId")?.value || "").trim();
+    const nextName = (document.getElementById("v71EditCustName")?.value || "").trim();
+    const nextPhone = (document.getElementById("v71EditCustPhone")?.value || "").trim();
+
+    if (!nextName) {
+      alert("請輸入客戶名稱！");
+      document.getElementById("v71EditCustName")?.focus();
+      return;
+    }
+
+    const list = getCustomersRef();
+    const cust = list.find(c => c.id === cid);
+    if (!cust) {
+      window.v71CloseEditCustomerModal();
+      return;
+    }
+
+    cust.name = nextName;
+    cust.phone = nextPhone;
+
+    // 若左側建單表單目前正套用這位客戶，同步更新姓名與電話欄位
+    if ((typeof autofilledCustomerId !== "undefined" && autofilledCustomerId === cid) ||
+        (typeof editingTarget !== "undefined" && editingTarget && editingTarget.customerId === cid)) {
+      const formName = document.getElementById("name");
+      const formPhone = document.getElementById("phone");
+      if (formName) formName.value = nextName;
+      if (formPhone) formPhone.value = nextPhone;
+      if (typeof updateAutofillBanner === "function") updateAutofillBanner(cust);
+      if (typeof renderLiveWorkOrderPreview === "function") renderLiveWorkOrderPreview();
+    }
+
+    window.v71CloseEditCustomerModal();
+
+    if (typeof saveStorage === "function") {
+      await saveStorage();
+    }
+
+    if (typeof renderDetail === "function") renderDetail(cid);
+    if (typeof syncCustomerTabView === "function") syncCustomerTabView();
+    if (typeof renderCustomerList === "function") renderCustomerList({ autoFillExactMatch: false });
+    if (typeof renderPendingServiceOrders === "function") renderPendingServiceOrders();
+    if (typeof renderWipOrders === "function") renderWipOrders();
+    if (typeof renderCustomOrders === "function") renderCustomOrders();
+    if (typeof renderBookingOrders === "function") renderBookingOrders();
+    if (typeof renderNotifiedPaneOrders === "function") renderNotifiedPaneOrders();
+    if (typeof window.renderTechWorkloadBoard === "function") window.renderTechWorkloadBoard();
+
+    setTimeout(injectFittingBtnBesideCustomerName, 20);
+  };
+
   function injectFittingBtnBesideCustomerName() {
     const list = getCustomersRef();
     const activeId = getActiveCustomerIdForTab();
@@ -16171,23 +16330,51 @@ ${tagLine}` : tagLine;
       });
 
       if (nameStrong) {
+        const nameBlock = nameStrong.parentElement;
+        const headerRow = nameBlock ? nameBlock.parentElement : null;
+        if (!nameBlock || !headerRow) return;
+
+        // 移除任何舊位置（在姓名跟電話中間）的按鈕
+        const oldInlineBtn = nameBlock.querySelector(".v65-cust-fitting-inline-btn");
+        if (oldInlineBtn) oldInlineBtn.remove();
+
         const cid = (activeCust && activeCust.id) ? activeCust.id : (activeId || "");
         const cname = (activeCust && activeCust.name) ? activeCust.name : (nameStrong.textContent || "").trim();
         const cnt = (activeCust && Array.isArray(activeCust.fittingPdfs)) ? activeCust.fittingPdfs.length : 0;
         const badgeTxt = cnt > 0 ? `📄 fitting資料 (${cnt})` : "📄 fitting資料";
 
-        let btn = nameStrong.parentElement.querySelector(".v65-cust-fitting-inline-btn");
-        if (!btn) {
-          btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "v65-cust-fitting-inline-btn";
-          btn.style.marginLeft = "8px";
-          nameStrong.insertAdjacentElement("afterend", btn);
+        // 放在頂部標題列右側（電話的右邊），依序放「📄 fitting資料」與「✏️ 編輯檔案」
+        let rightGroup = headerRow.querySelector(".v71-cust-action-group");
+        if (!rightGroup) {
+          rightGroup = document.createElement("div");
+          rightGroup.className = "v71-cust-action-group";
+          headerRow.appendChild(rightGroup);
         }
-        btn.textContent = badgeTxt;
-        btn.title = `查看／上傳 ${cname} 的 Fitting PDF 資料`;
-        btn.onclick = function (e) {
+
+        let fitBtn = rightGroup.querySelector(".v65-cust-fitting-inline-btn");
+        if (!fitBtn) {
+          fitBtn = document.createElement("button");
+          fitBtn.type = "button";
+          fitBtn.className = "v65-cust-fitting-inline-btn";
+          rightGroup.appendChild(fitBtn);
+        }
+        fitBtn.textContent = badgeTxt;
+        fitBtn.title = `查看／上傳 ${cname} 的 Fitting PDF 資料`;
+        fitBtn.onclick = function (e) {
           window.v65OpenFittingFromCustomerTab(e, cid);
+        };
+
+        let editBtn = rightGroup.querySelector(".v71-edit-profile-btn");
+        if (!editBtn) {
+          editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "v71-edit-profile-btn";
+          rightGroup.appendChild(editBtn);
+        }
+        editBtn.textContent = "✏️ 編輯檔案";
+        editBtn.title = `修改 ${cname} 的客戶名稱或聯絡電話`;
+        editBtn.onclick = function (e) {
+          window.v71OpenEditCustomerModal(e, cid);
         };
       }
     });
@@ -16202,18 +16389,43 @@ ${tagLine}` : tagLine;
         const nameStrong = itemEl.querySelector("strong");
         if (!nameStrong || !cid) return;
 
+        const nameWrap = nameStrong.parentElement;
+        const oldQuick = nameWrap.querySelector(".v65-cust-fitting-inline-btn");
+        if (oldQuick) oldQuick.remove();
+
         const cnt = (cust && Array.isArray(cust.fittingPdfs)) ? cust.fittingPdfs.length : 0;
-        let quickBtn = nameStrong.parentElement.querySelector(".v65-cust-fitting-inline-btn");
+        let rightAction = itemEl.querySelector(".v71-search-right-actions");
+        if (!rightAction) {
+          rightAction = document.createElement("div");
+          rightAction.className = "v71-search-right-actions";
+          rightAction.style.cssText = "display:inline-flex; align-items:center; gap:6px; margin-left:auto;";
+          const viewSpan = itemEl.querySelector("span[style*='color:#2563eb']");
+          if (viewSpan) itemEl.insertBefore(rightAction, viewSpan);
+          else itemEl.appendChild(rightAction);
+        }
+
+        let quickBtn = rightAction.querySelector(".v65-cust-fitting-inline-btn");
         if (!quickBtn) {
           quickBtn = document.createElement("button");
           quickBtn.type = "button";
           quickBtn.className = "v65-cust-fitting-inline-btn";
-          quickBtn.style.marginLeft = "6px";
-          nameStrong.insertAdjacentElement("afterend", quickBtn);
+          rightAction.appendChild(quickBtn);
         }
         quickBtn.textContent = cnt > 0 ? `📄 fitting (${cnt})` : "📄 fitting";
         quickBtn.onclick = function (e) {
           window.v65OpenFittingFromCustomerTab(e, cid);
+        };
+
+        let quickEditBtn = rightAction.querySelector(".v71-edit-profile-btn");
+        if (!quickEditBtn) {
+          quickEditBtn = document.createElement("button");
+          quickEditBtn.type = "button";
+          quickEditBtn.className = "v71-edit-profile-btn";
+          rightAction.appendChild(quickEditBtn);
+        }
+        quickEditBtn.textContent = "✏️ 編輯檔案";
+        quickEditBtn.onclick = function (e) {
+          window.v71OpenEditCustomerModal(e, cid);
         };
       });
     }
@@ -16237,5 +16449,687 @@ ${tagLine}` : tagLine;
   setInterval(injectFittingBtnBesideCustomerName, 1200);
 })();
 </script>
+
+<style id="fix-notified-and-card-expand-v70">
+  /* 確保已通知排程與所有排程卡片在展開時完整顯示細項、備註與底部按鈕 */
+  .wip-item-card {
+    cursor: pointer;
+  }
+  .wip-item-card.card-is-expanded .wip-body-clamp {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .wip-item-card.card-is-expanded .detail-lines,
+  .wip-item-card.card-is-expanded .wip-sub,
+  .wip-item-card.card-is-expanded .part-status-pill {
+    display: block !important;
+  }
+  .wip-item-card.card-is-expanded .card-edit-btn,
+  .wip-item-card.card-is-expanded .pending-action-row,
+  .wip-item-card.card-is-expanded .linked-custom-arrive-bar {
+    display: flex !important;
+  }
+  .wip-item-card.card-is-expanded .wip-status-bar {
+    display: grid !important;
+  }
+  .read-more-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 4px;
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    padding: 3px 9px !important;
+    border-radius: 6px !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+  }
+  .read-more-btn:hover {
+    background: #e2e8f0 !important;
+  }
+</style>
+
+<script id="fix-notified-and-card-expand-script-v70">
+(function () {
+  if (window.__v70NotifiedAndExpandPatchInstalled) return;
+  window.__v70NotifiedAndExpandPatchInstalled = true;
+
+  // 1. 「進行中」清單只保留狀態為 undone 的進行中工單，已通知（notified / notified_10d）不再重複留在進行中
+  const prevGetWip = window.getAllActiveOrDoneServiceOrders;
+  if (typeof prevGetWip === "function") {
+    window.getAllActiveOrDoneServiceOrders = function () {
+      const list = prevGetWip.apply(this, arguments) || [];
+      return list.filter(o => o.status === "undone");
+    };
+  }
+
+  // 2. 同步所有排程格子（含 notifiedGrid）的展開狀態與「已通知」徽章數字
+  window.syncAllGridCardsExpandedAndCounts = function () {
+    ["pendingGrid", "wipGrid", "customGrid", "bookingGrid", "notifiedGrid"].forEach(gridId => {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+      grid.querySelectorAll(".wip-item-card").forEach(card => {
+        const clampBox = card.querySelector(".wip-body-clamp[id^='clamp_']");
+        if (!clampBox) return;
+        const cardKey = clampBox.id.replace(/^clamp_/, "");
+        const isExp = expandedCardIds.has(cardKey) || clampBox.classList.contains("expanded");
+        card.classList.toggle("card-is-expanded", isExp);
+        clampBox.classList.toggle("expanded", isExp);
+
+        if (isExp) {
+          clampBox.querySelectorAll(".wip-sub, .detail-lines, .part-status-pill").forEach(el => {
+            el.style.display = "block";
+          });
+        }
+        const readBtn = card.querySelector(".read-more-btn");
+        if (readBtn) {
+          readBtn.textContent = isExp ? "▲ 收合明細" : "▼ 展開明細";
+        }
+      });
+    });
+
+    if (typeof syncRightTabCounts === "function") {
+      try { syncRightTabCounts(); } catch (_) {}
+    }
+    const cntEl = document.getElementById("rightTabCnt_notified");
+    if (cntEl && typeof getAllNotifiedZoneOrders === "function") {
+      const activeNotified = getAllNotifiedZoneOrders().filter(o => o.status !== "picked");
+      cntEl.textContent = String(activeNotified.length);
+    }
+  };
+
+  // 3. 覆寫狀態更新：按下「已通知」時，將狀態改為 notified（若原本是逾10天未取則重新計時），自動展開該卡片並跳轉到「📣 已通知」分頁
+  const prevUpdateOrderStatus = window.updateOrderStatus;
+  window.updateOrderStatus = async function (customerId, visitId, nextStatus) {
+    const cust = (customers || []).find(c => c.id === customerId);
+    const visit = cust && (cust.visits || []).find(v => v.id === visitId);
+
+    if (visit && nextStatus === "notified" && !visit.isCustomOrder) {
+      const now = new Date();
+      visit.orderStatus = "notified";
+      visit.notifiedAt = now.toLocaleString("zh-TW", { hour12: false });
+      visit.notifiedAtMs = now.getTime();
+      delete visit.pickedUpAt;
+      if (visit.bookingProgress && typeof visit.bookingProgress === "object") {
+        visit.bookingProgress = { ...visit.bookingProgress, notify: true };
+      }
+
+      // 預先展開該張已通知卡片，跳轉過去可直接看到 detail
+      expandedCardIds.add("notified_" + visit.id);
+
+      await saveStorage();
+      if (typeof renderPendingServiceOrders === "function") renderPendingServiceOrders();
+      if (typeof renderWipOrders === "function") renderWipOrders();
+      if (typeof renderCustomOrders === "function") renderCustomOrders();
+      if (typeof renderBookingOrders === "function") renderBookingOrders();
+      if (typeof renderNotifiedPaneOrders === "function") renderNotifiedPaneOrders();
+      if (typeof window.renderTechWorkloadBoard === "function") window.renderTechWorkloadBoard();
+      if (selectedCustomerId === customerId && typeof renderDetail === "function") {
+        renderDetail(customerId);
+      }
+
+      if (typeof switchRightPane === "function") {
+        switchRightPane("notified");
+      }
+      window.syncAllGridCardsExpandedAndCounts();
+      return;
+    }
+
+    if (typeof prevUpdateOrderStatus === "function") {
+      await prevUpdateOrderStatus.apply(this, arguments);
+    }
+    if (typeof renderNotifiedPaneOrders === "function") {
+      renderNotifiedPaneOrders();
+    }
+    window.syncAllGridCardsExpandedAndCounts();
+  };
+
+  // 4. 覆寫 toggleCardReadMore 讓「已通知」專區也能同步重繪並保持展開狀態
+  const prevToggleCardReadMore = window.toggleCardReadMore;
+  window.toggleCardReadMore = function (cardKey) {
+    if (window.activePinDragState || Date.now() < (window.__suppressCardToggleUntil || 0)) {
+      return;
+    }
+    if (typeof prevToggleCardReadMore === "function") {
+      prevToggleCardReadMore.apply(this, arguments);
+    } else {
+      if (expandedCardIds.has(cardKey)) expandedCardIds.delete(cardKey);
+      else expandedCardIds.add(cardKey);
+      if (typeof renderPendingServiceOrders === "function") renderPendingServiceOrders();
+      if (typeof renderWipOrders === "function") renderWipOrders();
+      if (typeof renderCustomOrders === "function") renderCustomOrders();
+      if (typeof renderBookingOrders === "function") renderBookingOrders();
+    }
+    if (typeof renderNotifiedPaneOrders === "function") {
+      renderNotifiedPaneOrders();
+    }
+    window.syncAllGridCardsExpandedAndCounts();
+  };
+
+  // 5. 事件委派：點擊「已通知」專區（notifiedGrid）或任何未綁定點擊的卡片空白處時，切換展開／收合 Detail
+  document.addEventListener("click", function (e) {
+    if (window.activePinDragState || Date.now() < (window.__suppressCardToggleUntil || 0)) return;
+    if (e.target.closest("button, a, input, select, textarea, label, .wip-customer-link, .custom-member-link, .wip-handover-pin, .v63-cust-jump-link")) {
+      return;
+    }
+    const card = e.target.closest(".wip-item-card");
+    if (!card) return;
+    // 若該卡片已有 enhanceRightCardsScannability 綁定的點擊事件，僅對未綁定的格子（如 notifiedGrid）執行，避免重複觸發兩次抵消
+    if (card.dataset.cardClickToggleBound === "1") return;
+
+    const clampBox = card.querySelector(".wip-body-clamp[id^='clamp_']");
+    if (!clampBox) return;
+    const cardKey = clampBox.id.replace(/^clamp_/, "");
+    if (!cardKey) return;
+    window.toggleCardReadMore(cardKey);
+  });
+
+  // 6. 包裝所有渲染函式，確保每次重繪後立刻同步展開狀態與計數
+  ["renderPendingServiceOrders", "renderWipOrders", "renderCustomOrders", "renderBookingOrders", "renderNotifiedPaneOrders", "applyCloudDataToApp"].forEach(fnName => {
+    const orig = window[fnName];
+    if (typeof orig === "function") {
+      window[fnName] = function () {
+        const res = orig.apply(this, arguments);
+        try { window.syncAllGridCardsExpandedAndCounts(); } catch (_) {}
+        return res;
+      };
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      if (typeof renderWipOrders === "function") renderWipOrders();
+      if (typeof renderNotifiedPaneOrders === "function") renderNotifiedPaneOrders();
+      window.syncAllGridCardsExpandedAndCounts();
+    }, 180);
+  });
+})();
+</script>
+
+
+<style id="v72-unified-drag-and-sort-fix">
+  .wip-item-card.v72-drag-source {
+    opacity: 0.32 !important;
+    border: 2px dashed #2563eb !important;
+  }
+  .wip-item-card.v72-drop-before {
+    border-top: 3.5px solid #2563eb !important;
+  }
+  .wip-item-card.v72-drop-after {
+    border-bottom: 3.5px solid #2563eb !important;
+  }
+  #v72DragGhost {
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    pointer-events: none !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    border: 2px solid #2563eb !important;
+    border-left: 5px solid #2563eb !important;
+    border-radius: 12px !important;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.34) !important;
+    padding: 10px 12px !important;
+    opacity: 0.96 !important;
+    transform: scale(1.02) !important;
+    overflow: hidden !important;
+  }
+  .tech-load-cell.v72-tech-hover {
+    transform: scale(1.06) !important;
+    border: 2.5px solid #2563eb !important;
+    background: #dbeafe !important;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32) !important;
+    z-index: 25 !important;
+  }
+</style>
+
+<script id="v72-unified-drag-and-sort-script">
+(function () {
+  if (window.__v72UnifiedDragInstalled) return;
+  window.__v72UnifiedDragInstalled = true;
+
+  function getCustomersArray() {
+    if (typeof customers !== "undefined" && Array.isArray(customers)) return customers;
+    if (typeof window.getCustomersState === "function") return window.getCustomersState() || [];
+    return [];
+  }
+
+  // --- A. 修正兩個「重複 id 警告」（customerProfileNoteInput 與 profileNoteStatus）---
+  function deduplicateCustomerNoteIds() {
+    const tabBox = document.getElementById("customerTabFullDetail");
+    if (!tabBox) return;
+    const dupTextarea = tabBox.querySelector("#customerProfileNoteInput");
+    if (dupTextarea) {
+      dupTextarea.id = "customerTabProfileNoteInput";
+    }
+    const dupStatus = tabBox.querySelector("#profileNoteStatus");
+    if (dupStatus) {
+      dupStatus.id = "customerTabProfileNoteStatus";
+    }
+  }
+
+  window.onCustomerProfileNoteInput = function (customerId, val) {
+    const cust = getCustomersArray().find(c => c.id === customerId);
+    if (!cust) return;
+    cust.profileNote = val;
+
+    ["customerProfileNoteInput", "customerTabProfileNoteInput"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.value !== val) el.value = val;
+    });
+    ["profileNoteStatus", "customerTabProfileNoteStatus"].forEach(id => {
+      const st = document.getElementById(id);
+      if (st) st.textContent = "輸入中...";
+    });
+
+    if (typeof profileNoteSaveTimer !== "undefined" && profileNoteSaveTimer) {
+      clearTimeout(profileNoteSaveTimer);
+    }
+    window.profileNoteSaveTimer = setTimeout(async () => {
+      if (typeof saveStorage === "function") await saveStorage();
+      ["profileNoteStatus", "customerTabProfileNoteStatus"].forEach(id => {
+        const st = document.getElementById(id);
+        if (st) st.textContent = "已自動儲存";
+      });
+    }, 450);
+  };
+
+  window.saveCustomerProfileNoteNow = async function (customerId) {
+    const cust = getCustomersArray().find(c => c.id === customerId);
+    const tabTa = document.getElementById("customerTabProfileNoteInput");
+    const mainTa = document.getElementById("customerProfileNoteInput");
+    const activeTa = (tabTa && tabTa.offsetParent !== null) ? tabTa : (mainTa || tabTa);
+    if (!cust || !activeTa) return;
+
+    if (typeof profileNoteSaveTimer !== "undefined" && profileNoteSaveTimer) {
+      clearTimeout(profileNoteSaveTimer);
+    }
+    const val = activeTa.value;
+    cust.profileNote = val;
+    if (mainTa && mainTa.value !== val) mainTa.value = val;
+    if (tabTa && tabTa.value !== val) tabTa.value = val;
+
+    if (typeof saveStorage === "function") await saveStorage();
+    ["profileNoteStatus", "customerTabProfileNoteStatus"].forEach(id => {
+      const st = document.getElementById(id);
+      if (st) st.textContent = "已儲存";
+    });
+  };
+
+  // --- B. 統一排程上下拖曳排序 + 拖進技師 Loading 指派任務（消除重複卡片與打不開 Bug）---
+  ["pendingGrid", "wipGrid", "customGrid", "bookingGrid", "notifiedGrid"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.dataset.v40DragBound = "1";
+      el.dataset.v48Bound = "1";
+    }
+  });
+  document.querySelectorAll(".wip-item-card").forEach(c => {
+    c.dataset.lpBound = "1";
+  });
+
+  function extractVisitIdFromCard(card) {
+    if (!card) return "";
+    if (card.dataset && card.dataset.visitId) return card.dataset.visitId;
+    const clamp = card.querySelector(".wip-body-clamp[id^='clamp_']");
+    if (clamp) {
+      const raw = clamp.id.replace(/^clamp_/, "");
+      const idx = raw.indexOf("_");
+      if (idx !== -1) return raw.slice(idx + 1);
+    }
+    const editBtn = card.querySelector(".card-edit-btn");
+    const oc = editBtn ? (editBtn.getAttribute("onclick") || "") : "";
+    const m = oc.match(/startEditRecord\(\s*'[^']+'\s*,\s*'([^']+)'\s*\)/);
+    return m ? m[1] : "";
+  }
+
+  function findVisitPair(visitId) {
+    const list = getCustomersArray();
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      const v = (c.visits || []).find(item => item && item.id === visitId);
+      if (v) return { cust: c, visit: v };
+    }
+    return null;
+  }
+
+  function applyCustomSortOrderToDom(gridId) {
+    const grid = document.getElementById(gridId);
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll(".wip-item-card"));
+    if (cards.length <= 1) return;
+
+    const visitMap = new Map();
+    getCustomersArray().forEach(c => {
+      (c.visits || []).forEach(v => {
+        if (v && v.id) visitMap.set(v.id, v);
+      });
+    });
+
+    const isBooking = (gridId === "bookingGrid");
+    const indexed = cards.map((card, domIdx) => {
+      const vid = extractVisitIdFromCard(card);
+      if (vid) card.dataset.visitId = vid;
+      const v = visitMap.get(vid);
+      let rank = 999999;
+      if (v) {
+        if (isBooking && typeof v.bookingSortOrder === "number") rank = v.bookingSortOrder;
+        else if (typeof v.customSortOrder === "number") rank = v.customSortOrder;
+      }
+      return { card, rank, domIdx };
+    });
+
+    indexed.sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : a.domIdx - b.domIdx));
+    indexed.forEach(item => grid.appendChild(item.card));
+  }
+
+  async function saveGridOrder(gridId, orderedVisitIds) {
+    const list = getCustomersArray();
+    if (!Array.isArray(list) || orderedVisitIds.length === 0) return;
+
+    const rankMap = new Map();
+    orderedVisitIds.forEach((vid, idx) => {
+      if (vid) rankMap.set(vid, idx);
+    });
+
+    const isBooking = (gridId === "bookingGrid");
+    let tail = orderedVisitIds.length;
+
+    list.forEach(c => {
+      (c.visits || []).forEach(v => {
+        if (!v || !v.id) return;
+        if (rankMap.has(v.id)) {
+          const r = rankMap.get(v.id);
+          v.customSortOrder = r;
+          if (isBooking) v.bookingSortOrder = r;
+        } else if (isBooking && v.isBookingOrder) {
+          v.customSortOrder = tail;
+          v.bookingSortOrder = tail;
+          tail += 1;
+        }
+      });
+    });
+
+    if (typeof saveStorage === "function") {
+      await saveStorage();
+    }
+  }
+
+  async function dropCardToTechnician(visitId, techName) {
+    const pair = findVisitPair(visitId);
+    if (!pair || !techName) return;
+    const v = pair.visit;
+
+    const prevDoer = String(v.doerStaff || "").trim();
+    const curStatus = typeof getOrderStatus === "function" ? getOrderStatus(v) : (v.orderStatus || "pending");
+
+    if (prevDoer && prevDoer !== techName) {
+      const pct = typeof v.workProgressPct === "number" ? v.workProgressPct : 0;
+      if (!Array.isArray(v.handoverSegments)) v.handoverSegments = [];
+      v.handoverSegments.push({ tech: prevDoer, atPct: pct });
+      v.handoverFromTech = prevDoer;
+      v.handoverAtPct = pct;
+    }
+
+    v.doerStaff = techName;
+    v.v48Handling = true;
+
+    if (!v.isBookingOrder && !v.isCustomOrder && curStatus === "pending") {
+      v.orderStatus = "undone";
+    }
+    if (v.isBookingOrder) {
+      v.buildingStarted = true;
+      if (curStatus === "pending") v.orderStatus = "undone";
+    }
+
+    if (typeof saveStorage === "function") {
+      await saveStorage();
+    }
+    if (typeof renderPendingServiceOrders === "function") renderPendingServiceOrders();
+    if (typeof renderWipOrders === "function") renderWipOrders();
+    if (typeof renderCustomOrders === "function") renderCustomOrders();
+    if (typeof renderBookingOrders === "function") renderBookingOrders();
+    if (typeof window.renderTechWorkloadBoard === "function") window.renderTechWorkloadBoard();
+  }
+
+  function findHoveredTechCell(x, y) {
+    const cells = document.querySelectorAll("#techWorkloadBoardGrid .tech-load-cell");
+    for (let i = 0; i < cells.length; i++) {
+      const r = cells[i].getBoundingClientRect();
+      if (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) {
+        return cells[i];
+      }
+    }
+    return null;
+  }
+
+  function attachCleanDragController(gridId) {
+    const grid = document.getElementById(gridId);
+    if (!grid || grid.dataset.v72DragReady === "1") return;
+    grid.dataset.v72DragReady = "1";
+    grid.dataset.v40DragBound = "1";
+    grid.dataset.v48Bound = "1";
+
+    let pressTimer = null;
+    let isDragging = false;
+    let sourceCard = null;
+    let ghostEl = null;
+    let targetCard = null;
+    let dropPosition = "before";
+    let hoveredTechCell = null;
+    let startX = 0;
+    let startY = 0;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    const cleanupVisuals = () => {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+      document.querySelectorAll("#v72DragGhost, #v48FloatingCardGhost").forEach(el => el.remove());
+      ghostEl = null;
+
+      grid.querySelectorAll(".wip-item-card").forEach(c => {
+        c.classList.remove("lp-arming", "lp-dragging", "v72-drag-source", "v72-drop-before", "v72-drop-after");
+        c.style.opacity = "";
+      });
+      document.querySelectorAll("#techWorkloadBoardGrid .tech-load-cell").forEach(cell => {
+        cell.classList.remove("v72-tech-hover", "v48-tech-hovered");
+      });
+
+      targetCard = null;
+      hoveredTechCell = null;
+      document.body.style.userSelect = "";
+      document.body.style.webkitUserSelect = "";
+    };
+
+    const onPointerMove = (e) => {
+      if (!isDragging || !sourceCard || !ghostEl) return;
+      try { e.preventDefault(); } catch (_) {}
+
+      const x = e.clientX;
+      const y = e.clientY;
+      ghostEl.style.left = (x - offsetX) + "px";
+      ghostEl.style.top = (y - offsetY) + "px";
+
+      const hitTech = findHoveredTechCell(x, y);
+      if (hitTech !== hoveredTechCell) {
+        document.querySelectorAll("#techWorkloadBoardGrid .tech-load-cell").forEach(c => c.classList.remove("v72-tech-hover"));
+        hoveredTechCell = hitTech;
+        if (hoveredTechCell) hoveredTechCell.classList.add("v72-tech-hover");
+      }
+
+      grid.querySelectorAll(".wip-item-card").forEach(c => {
+        c.classList.remove("v72-drop-before", "v72-drop-after");
+      });
+      targetCard = null;
+
+      if (!hoveredTechCell) {
+        const cards = Array.from(grid.querySelectorAll(".wip-item-card")).filter(c => c !== sourceCard);
+        for (let i = 0; i < cards.length; i++) {
+          const c = cards[i];
+          const r = c.getBoundingClientRect();
+          if (y >= r.top && y <= r.bottom) {
+            targetCard = c;
+            dropPosition = (y < r.top + r.height / 2) ? "before" : "after";
+            c.classList.add(dropPosition === "before" ? "v72-drop-before" : "v72-drop-after");
+            break;
+          }
+        }
+        if (!targetCard && cards.length > 0) {
+          const firstRect = cards[0].getBoundingClientRect();
+          const lastRect = cards[cards.length - 1].getBoundingClientRect();
+          if (y < firstRect.top) {
+            targetCard = cards[0];
+            dropPosition = "before";
+            targetCard.classList.add("v72-drop-before");
+          } else if (y > lastRect.bottom) {
+            targetCard = cards[cards.length - 1];
+            dropPosition = "after";
+            targetCard.classList.add("v72-drop-after");
+          }
+        }
+      }
+    };
+
+    const onPointerUp = async () => {
+      window.removeEventListener("pointermove", onPointerMove, { passive: false });
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+
+      if (!isDragging || !sourceCard) {
+        cleanupVisuals();
+        isDragging = false;
+        sourceCard = null;
+        return;
+      }
+
+      const draggedVisitId = extractVisitIdFromCard(sourceCard);
+      const droppedTechName = hoveredTechCell
+        ? (hoveredTechCell.dataset.techName || (hoveredTechCell.querySelector(".tech-load-name")?.textContent || "")).trim()
+        : "";
+
+      if (!droppedTechName && targetCard && targetCard !== sourceCard) {
+        if (dropPosition === "before") {
+          grid.insertBefore(sourceCard, targetCard);
+        } else {
+          grid.insertBefore(sourceCard, targetCard.nextSibling);
+        }
+      }
+
+      const newOrderedIds = Array.from(grid.querySelectorAll(".wip-item-card"))
+        .map(c => extractVisitIdFromCard(c))
+        .filter(Boolean);
+
+      cleanupVisuals();
+      isDragging = false;
+      sourceCard = null;
+
+      window.__suppressCardToggleUntil = Date.now() + 180;
+
+      if (droppedTechName && draggedVisitId) {
+        await dropCardToTechnician(draggedVisitId, droppedTechName);
+        return;
+      }
+
+      if (newOrderedIds.length > 0) {
+        await saveGridOrder(gridId, newOrderedIds);
+      }
+
+      if (gridId === "pendingGrid" && typeof renderPendingServiceOrders === "function") renderPendingServiceOrders();
+      else if (gridId === "wipGrid" && typeof renderWipOrders === "function") renderWipOrders();
+      else if (gridId === "customGrid" && typeof renderCustomOrders === "function") renderCustomOrders();
+      else if (gridId === "bookingGrid" && typeof renderBookingOrders === "function") renderBookingOrders();
+    };
+
+    grid.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (e.target.closest("button, select, input, textarea, label, a, .wip-customer-link, .custom-member-link, .bk-stage-btn, .wip-handover-pin, .v63-cust-jump-link")) {
+        return;
+      }
+      const card = e.target.closest(".wip-item-card");
+      if (!card || !grid.contains(card)) return;
+
+      startX = e.clientX;
+      startY = e.clientY;
+      cleanupVisuals();
+      card.classList.add("lp-arming");
+
+      const cancelBeforeStart = (ev) => {
+        if (Math.abs(ev.clientX - startX) > 12 || Math.abs(ev.clientY - startY) > 12) {
+          cleanupVisuals();
+          window.removeEventListener("pointermove", cancelBeforeStart);
+          window.removeEventListener("pointerup", cancelBeforeStart);
+        }
+      };
+      window.addEventListener("pointermove", cancelBeforeStart);
+      window.addEventListener("pointerup", cancelBeforeStart);
+
+      pressTimer = setTimeout(() => {
+        window.removeEventListener("pointermove", cancelBeforeStart);
+        window.removeEventListener("pointerup", cancelBeforeStart);
+
+        const rect = card.getBoundingClientRect();
+        offsetX = startX - rect.left;
+        offsetY = startY - rect.top;
+
+        sourceCard = card;
+        isDragging = true;
+        card.classList.remove("lp-arming");
+        card.classList.add("v72-drag-source");
+
+        ghostEl = document.createElement("div");
+        ghostEl.id = "v72DragGhost";
+        ghostEl.innerHTML = card.innerHTML;
+        ghostEl.style.left = rect.left + "px";
+        ghostEl.style.top = rect.top + "px";
+        ghostEl.style.width = Math.max(220, rect.width) + "px";
+        ghostEl.style.maxHeight = Math.min(180, rect.height) + "px";
+        document.body.appendChild(ghostEl);
+
+        document.body.style.userSelect = "none";
+        document.body.style.webkitUserSelect = "none";
+
+        window.addEventListener("pointermove", onPointerMove, { passive: false });
+        window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("pointercancel", onPointerUp);
+
+        if (navigator.vibrate) {
+          try { navigator.vibrate(25); } catch (_) {}
+        }
+      }, 260);
+    }, true);
+  }
+
+  ["renderPendingServiceOrders", "renderWipOrders", "renderCustomOrders", "renderBookingOrders", "syncCustomerTabView", "renderDetail", "applyCloudDataToApp"].forEach(fnName => {
+    const orig = window[fnName];
+    if (typeof orig === "function") {
+      window[fnName] = function () {
+        const res = orig.apply(this, arguments);
+        deduplicateCustomerNoteIds();
+        ["pendingGrid", "wipGrid", "customGrid", "bookingGrid"].forEach(gid => {
+          applyCustomSortOrderToDom(gid);
+          attachCleanDragController(gid);
+        });
+        window.__suppressCardToggleUntil = 0;
+        return res;
+      };
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      deduplicateCustomerNoteIds();
+      ["pendingGrid", "wipGrid", "customGrid", "bookingGrid"].forEach(gid => {
+        applyCustomSortOrderToDom(gid);
+        attachCleanDragController(gid);
+      });
+      window.__suppressCardToggleUntil = 0;
+    }, 220);
+  });
+})();
+</script>
+
 </body>
 </html>
